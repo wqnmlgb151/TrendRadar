@@ -15,23 +15,43 @@ import os
 import platform
 import shutil
 import socket
-import sys
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from bigdata.common.settings import DEFAULT_PROFILE, Settings
+from bigdata.common.cli import force_utf8_stdio
+from bigdata.common.settings import DEFAULT_PROFILE, Settings, load_profile_file
 
-PROFILE_MIN_MEMORY_GB = {
-    "small-16g": 14.0,
-    "medium-20g": 18.0,
-    "large-32g": 30.0,
-}
-PROFILE_RECOMMENDED_VCPU = {
-    "small-16g": 6,
-    "medium-20g": 8,
-    "large-32g": 12,
-}
+PROFILE_DIR = Path(__file__).resolve().parents[2] / "infra" / "profiles"
+_FALLBACK_PROFILE_RULES = (
+    ("large-32g", 30.0, 12),
+    ("medium-20g", 18.0, 8),
+    ("small-16g", 14.0, 6),
+)
+
+
+def _load_profile_rules():
+    """从 infra/profiles/*.env 读取 VM 规格，给系统/守护进程留 2 GB 余量。"""
+    if not PROFILE_DIR.is_dir():
+        return ()
+    rules = []
+    for path in sorted(PROFILE_DIR.glob("*.env")):
+        try:
+            values = load_profile_file(path)
+            memory = float(values.get("VM_MEMORY_GB", "0"))
+            vcpu = int(values.get("VM_CPU_VCPUS", "0"))
+        except (FileNotFoundError, ValueError):
+            continue
+        name = values.get("PROFILE_NAME", path.stem)
+        if memory <= 0 or vcpu <= 0:
+            continue
+        rules.append((name, max(0.0, memory - 2.0), vcpu))
+    return tuple(sorted(rules, key=lambda item: (item[1], item[2]), reverse=True))
+
+
+PROFILE_RULES = _load_profile_rules() or _FALLBACK_PROFILE_RULES
+PROFILE_MIN_MEMORY_GB = {name: memory for name, memory, _ in PROFILE_RULES}
+PROFILE_RECOMMENDED_VCPU = {name: vcpu for name, _, vcpu in PROFILE_RULES}
 REQUIRED_PORTS = (9092, 9870, 8088, 3306, 8000)
 REQUIRED_COMMANDS = ("java", "hdfs", "yarn", "spark-submit", "kafka-topics.sh", "mysql")
 
@@ -107,10 +127,9 @@ def port_available(port: int, host: str = "127.0.0.1") -> bool:
 def recommend_profile(memory_gb: Optional[float], cpu_count: int) -> str:
     if memory_gb is None:
         return DEFAULT_PROFILE
-    if memory_gb >= 30 and cpu_count >= 12:
-        return "large-32g"
-    if memory_gb >= 18 and cpu_count >= 6:
-        return "medium-20g"
+    for name, min_memory, min_vcpu in PROFILE_RULES:
+        if memory_gb >= min_memory and cpu_count >= min_vcpu:
+            return name
     return "small-16g"
 
 
@@ -203,13 +222,16 @@ def run_checks(profile: str) -> Dict[str, Any]:
     else:
         checks.append(CheckResult("档位建议", "ok", f"{profile} 与当前资源匹配"))
 
+    settings = Settings.from_env()
+    settings.profile = profile
+
     return {
         "platform": platform.platform(),
         "profile": profile,
         "memory_gb": memory_gb,
         "cpu_count": cpu_count,
         "recommended_profile": recommended,
-        "settings": Settings.from_env().to_dict(),
+        "settings": settings.to_dict(),
         "checks": [asdict(check) for check in checks],
         "ok": not any(check.status == "error" for check in checks),
     }
@@ -233,12 +255,7 @@ def print_report(result: Dict[str, Any]) -> None:
 
 
 def main(argv: Optional[List[str]] = None) -> int:
-    # Windows 默认 GBK 控制台会让中文/JSON 输出乱码；能改则统一为 UTF-8
-    if hasattr(sys.stdout, "reconfigure"):
-        try:
-            sys.stdout.reconfigure(encoding="utf-8")
-        except (OSError, ValueError):
-            pass
+    force_utf8_stdio()
 
     parser = argparse.ArgumentParser(description="TrendRadar 大数据环境体检")
     parser.add_argument(

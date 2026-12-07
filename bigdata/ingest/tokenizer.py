@@ -72,9 +72,8 @@ def tokenize(
 ) -> List[str]:
     """清洗并分词；去重、去停用词、限制长度。"""
     cleaned = _URL_RE.sub(" ", text or "")
-    run_jieba = HAS_JIEBA if use_jieba is None else (use_jieba and HAS_JIEBA)
 
-    if run_jieba and jieba is not None:
+    if use_jieba is not False and jieba is not None:
         raw = jieba.lcut(cleaned, cut_all=False)
     else:
         raw = _fallback_tokens(cleaned)

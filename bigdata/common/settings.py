@@ -85,30 +85,35 @@ class Settings:
 
     @classmethod
     def from_env(cls) -> "Settings":
+        defaults = cls()
         return cls(
-            profile=_env_str("BIGDATA_PROFILE", DEFAULT_PROFILE),
-            timezone=_env_str("BIGDATA_TIMEZONE", "Asia/Shanghai"),
-            state_path=_env_str("BIGDATA_STATE_PATH", "data/state/ingest_state.json"),
-            event_file=_env_str("BIGDATA_EVENT_FILE", "data/raw/events.jsonl"),
-            kafka_bootstrap=_env_str("KAFKA_BOOTSTRAP_SERVERS", "localhost:9092"),
-            kafka_topic=_env_str("KAFKA_TOPIC", "trendradar.news.raw"),
-            kafka_dlq_topic=_env_str("KAFKA_DLQ_TOPIC", "trendradar.news.dlq"),
-            kafka_partitions=_env_int("KAFKA_PARTITIONS", 2),
-            hdfs_uri=_env_str("HDFS_URI", "hdfs://localhost:9000"),
-            hdfs_base=_env_str("HDFS_BASE", "/trendradar"),
-            mysql_host=_env_str("MYSQL_HOST", "127.0.0.1"),
-            mysql_port=_env_int("MYSQL_PORT", 3306),
-            mysql_user=_env_str("MYSQL_USER", "trendradar"),
-            mysql_password=_env_str("MYSQL_PASSWORD", ""),
-            mysql_database=_env_str("MYSQL_DATABASE", "trendradar_serving"),
-            spark_master=_env_str("SPARK_MASTER", "yarn"),
-            spark_driver_memory=_env_str("SPARK_DRIVER_MEMORY", "1g"),
-            spark_executor_memory=_env_str("SPARK_EXECUTOR_MEMORY", "3g"),
-            spark_executor_cores=_env_int("SPARK_EXECUTOR_CORES", 2),
-            spark_executor_instances=_env_int("SPARK_EXECUTOR_INSTANCES", 1),
-            spark_shuffle_partitions=_env_int("SPARK_SHUFFLE_PARTITIONS", 8),
-            replay_rate=_env_int("REPLAY_RATE", 30),
-            debug=_env_bool("BIGDATA_DEBUG", False),
+            profile=_env_str("BIGDATA_PROFILE", defaults.profile),
+            timezone=_env_str("BIGDATA_TIMEZONE", defaults.timezone),
+            state_path=_env_str("BIGDATA_STATE_PATH", defaults.state_path),
+            event_file=_env_str("BIGDATA_EVENT_FILE", defaults.event_file),
+            kafka_bootstrap=_env_str("KAFKA_BOOTSTRAP_SERVERS", defaults.kafka_bootstrap),
+            kafka_topic=_env_str("KAFKA_TOPIC", defaults.kafka_topic),
+            kafka_dlq_topic=_env_str("KAFKA_DLQ_TOPIC", defaults.kafka_dlq_topic),
+            kafka_partitions=_env_int("KAFKA_PARTITIONS", defaults.kafka_partitions),
+            hdfs_uri=_env_str("HDFS_URI", defaults.hdfs_uri),
+            hdfs_base=_env_str("HDFS_BASE", defaults.hdfs_base),
+            mysql_host=_env_str("MYSQL_HOST", defaults.mysql_host),
+            mysql_port=_env_int("MYSQL_PORT", defaults.mysql_port),
+            mysql_user=_env_str("MYSQL_USER", defaults.mysql_user),
+            mysql_password=_env_str("MYSQL_PASSWORD", defaults.mysql_password),
+            mysql_database=_env_str("MYSQL_DATABASE", defaults.mysql_database),
+            spark_master=_env_str("SPARK_MASTER", defaults.spark_master),
+            spark_driver_memory=_env_str("SPARK_DRIVER_MEMORY", defaults.spark_driver_memory),
+            spark_executor_memory=_env_str("SPARK_EXECUTOR_MEMORY", defaults.spark_executor_memory),
+            spark_executor_cores=_env_int("SPARK_EXECUTOR_CORES", defaults.spark_executor_cores),
+            spark_executor_instances=_env_int(
+                "SPARK_EXECUTOR_INSTANCES", defaults.spark_executor_instances
+            ),
+            spark_shuffle_partitions=_env_int(
+                "SPARK_SHUFFLE_PARTITIONS", defaults.spark_shuffle_partitions
+            ),
+            replay_rate=_env_int("REPLAY_RATE", defaults.replay_rate),
+            debug=_env_bool("BIGDATA_DEBUG", defaults.debug),
         )
 
     def to_dict(self) -> Dict[str, Any]:

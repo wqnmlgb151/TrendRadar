@@ -15,13 +15,12 @@
 from __future__ import annotations
 
 import argparse
-import sys
 import time
 from pathlib import Path
 from typing import List, Optional
 
-from bigdata.common.settings import Settings
-from bigdata.ingest.sinks import make_sink
+from bigdata.common.cli import add_common_args, force_utf8_stdio, settings_from_args
+from bigdata.ingest.sinks import SINK_KINDS, make_sink
 from bigdata.ingest.source_sqlite import (
     discover_db,
     parse_db_date,
@@ -46,28 +45,18 @@ def build_parser() -> argparse.ArgumentParser:
         help="SQLite 文件或目录（目录时取最新或 --date 指定日期）",
     )
     parser.add_argument("--date", help="指定日期，格式 YYYY-MM-DD")
-    parser.add_argument("--limit", type=int, default=None, help="每批最多读取多少条观测")
-    parser.add_argument(
-        "--sink",
-        choices=("dry-run", "file", "kafka"),
-        default="dry-run",
-        help="输出端，默认 dry-run",
-    )
-    parser.add_argument("--output", help="file sink 的输出路径")
+    parser.add_argument("--limit", type=int, default=500, help="每批最多读取多少条观测")
     parser.add_argument("--state", help="增量水位文件路径")
     parser.add_argument("--reset-state", action="store_true", help="清空水位后重新开始")
     parser.add_argument("--mode", choices=("observation", "new-only"), default="observation")
-    parser.add_argument("--timezone", help="覆盖配置时区，如 Asia/Shanghai")
     parser.add_argument("--follow", action="store_true", help="持续轮询新观测")
     parser.add_argument("--poll-interval", type=int, default=30, help="轮询间隔（秒）")
-    parser.add_argument("--max-print", type=int, default=5, help="dry-run 打印条数")
+    add_common_args(parser, SINK_KINDS)
     return parser
 
 
 def run(args: argparse.Namespace) -> int:
-    settings = Settings.from_env()
-    if args.timezone:
-        settings.timezone = args.timezone
+    settings = settings_from_args(args)
     state_path = args.state or settings.state_path
 
     db_path = resolve_db(args.db, args.date)
@@ -86,7 +75,7 @@ def run(args: argparse.Namespace) -> int:
     except RuntimeError as exc:
         print(f"[采集] {exc}")
         return 2
-    persist_state = args.sink != "dry-run"
+    persist_state = sink.persists_progress
     last_id = state.get_last_id(crawl_date)
 
     print(f"[采集] {settings.describe()}")
@@ -110,26 +99,23 @@ def run(args: argparse.Namespace) -> int:
                 print("[采集] 无新增观测")
                 if not args.follow:
                     break
+            else:
+                for event in batch.events:
+                    sink.send(event)
+
+                last_id = batch.max_history_id
+                if persist_state:
+                    state.set_last_id(crawl_date, last_id)
+
+                total_rows += batch.rows
+                total_skipped += batch.skipped
+                print(
+                    f"[采集] 读取 {batch.rows} 条，事件 {len(batch.events)} 条，"
+                    f"跳过 {batch.skipped} 条，水位 {last_id}"
+                )
+
+            if args.follow:
                 time.sleep(max(1, args.poll_interval))
-                continue
-
-            for event in batch.events:
-                sink.send(event)
-
-            last_id = batch.max_history_id
-            if persist_state:
-                state.set_last_id(crawl_date, last_id)
-
-            total_rows += batch.rows
-            total_skipped += batch.skipped
-            print(
-                f"[采集] 读取 {batch.rows} 条，事件 {len(batch.events)} 条，"
-                f"跳过 {batch.skipped} 条，水位 {last_id}"
-            )
-
-            if not args.follow:
-                break
-            time.sleep(max(1, args.poll_interval))
     except KeyboardInterrupt:
         print("[采集] 收到中断，正在关闭")
     finally:
@@ -146,11 +132,7 @@ def run(args: argparse.Namespace) -> int:
 
 
 def main(argv: Optional[List[str]] = None) -> int:
-    if hasattr(sys.stdout, "reconfigure"):
-        try:
-            sys.stdout.reconfigure(encoding="utf-8")
-        except (OSError, ValueError):
-            pass
+    force_utf8_stdio()
     parser = build_parser()
     args = parser.parse_args(argv)
     try:

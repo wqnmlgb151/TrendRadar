@@ -10,34 +10,8 @@ from bigdata.ingest.source_sqlite import (
     read_observations,
 )
 
-SCHEMA = """
-CREATE TABLE platforms (
-    id TEXT PRIMARY KEY,
-    name TEXT NOT NULL,
-    is_active INTEGER DEFAULT 1,
-    updated_at TEXT
-);
-CREATE TABLE news_items (
-    id INTEGER PRIMARY KEY,
-    title TEXT NOT NULL,
-    platform_id TEXT,
-    rank INTEGER,
-    url TEXT,
-    mobile_url TEXT,
-    first_crawl_time TEXT,
-    last_crawl_time TEXT,
-    crawl_count INTEGER,
-    created_at TEXT,
-    updated_at TEXT
-);
-CREATE TABLE rank_history (
-    id INTEGER PRIMARY KEY,
-    news_item_id INTEGER,
-    rank INTEGER,
-    crawl_time TEXT,
-    created_at TEXT
-);
-"""
+REPO_ROOT = Path(__file__).resolve().parents[1]
+SCHEMA = (REPO_ROOT / "trendradar" / "storage" / "schema.sql").read_text(encoding="utf-8")
 
 
 def create_sample_db(directory: str) -> Path:

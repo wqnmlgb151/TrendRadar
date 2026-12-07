@@ -11,6 +11,8 @@ from typing import List, Optional
 from bigdata.common.schema import NewsEvent
 from bigdata.common.settings import Settings
 
+SINK_KINDS = ("dry-run", "file", "kafka")
+
 
 @dataclass
 class SinkResult:
@@ -20,6 +22,9 @@ class SinkResult:
 
 
 class BaseSink:
+    # 是否推进增量水位；dry-run 不应改写生产状态
+    persists_progress = True
+
     def send(self, event: NewsEvent) -> None:
         raise NotImplementedError
 
@@ -29,6 +34,8 @@ class BaseSink:
 
 class DryRunSink(BaseSink):
     """只打印前 N 条，不落盘、不写状态。"""
+
+    persists_progress = False
 
     def __init__(self, max_print: int = 5):
         self.max_print = max(0, max_print)
@@ -124,4 +131,4 @@ def make_sink(
         return FileSink(output or settings.event_file)
     if kind == "kafka":
         return KafkaSink(settings)
-    raise ValueError(f"未知 sink: {kind!r}，可选 dry-run / file / kafka")
+    raise ValueError(f"未知 sink: {kind!r}，可选 {', '.join(SINK_KINDS)}")

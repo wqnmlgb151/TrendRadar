@@ -12,16 +12,15 @@
 from __future__ import annotations
 
 import argparse
-import sys
 import time
 from pathlib import Path
 from typing import List, Optional
 
-from bigdata.common.settings import Settings
-from bigdata.ingest.sinks import make_sink
+from bigdata.common.cli import add_common_args, force_utf8_stdio, settings_from_args
+from bigdata.ingest.sinks import SINK_KINDS, make_sink
 from bigdata.ingest.source_sqlite import (
     build_events,
-    iter_observations,
+    iter_observation_batches,
     parse_db_date,
 )
 
@@ -31,22 +30,12 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--db", required=True, help="SQLite 文件，如 output/news/2025-12-27.db")
     parser.add_argument("--rate", type=int, default=None, help="每秒事件数，0 表示不等待")
     parser.add_argument("--limit", type=int, default=None, help="最多回放多少条事件")
-    parser.add_argument(
-        "--sink",
-        choices=("dry-run", "file", "kafka"),
-        default="dry-run",
-        help="输出端，默认 dry-run",
-    )
-    parser.add_argument("--output", help="file sink 的输出路径")
-    parser.add_argument("--timezone", help="覆盖配置时区")
-    parser.add_argument("--max-print", type=int, default=5, help="dry-run 打印条数")
+    add_common_args(parser, SINK_KINDS)
     return parser
 
 
 def run(args: argparse.Namespace) -> int:
-    settings = Settings.from_env()
-    if args.timezone:
-        settings.timezone = args.timezone
+    settings = settings_from_args(args)
     rate = settings.replay_rate if args.rate is None else max(0, args.rate)
 
     db_path = Path(args.db)
@@ -58,31 +47,35 @@ def run(args: argparse.Namespace) -> int:
     sink = make_sink(args.sink, output=args.output, settings=settings, max_print=args.max_print)
     total = 0
     skipped = 0
+    stop = False
     interval = 1.0 / rate if rate > 0 else 0.0
 
     print(f"[回放] {settings.describe()}")
     print(f"[回放] 数据库: {db_path}  日期: {crawl_date}  速率: {rate or '不限'} 条/秒")
 
+    def emit(rows) -> None:
+        nonlocal total, skipped, stop
+        events, row_skipped = build_events(
+            rows,
+            crawl_date=crawl_date,
+            timezone=settings.timezone,
+        )
+        skipped += row_skipped
+        for event in events:
+            sink.send(event)
+            total += 1
+            if total % 500 == 0:
+                print(f"[回放] 已发送 {total} 条")
+            if args.limit is not None and total >= args.limit:
+                stop = True
+                return
+            if interval:
+                time.sleep(interval)
+
     try:
-        limit_reached = False
-        for row in iter_observations(db_path):
-            events, row_skipped = build_events(
-                [row],
-                crawl_date=crawl_date,
-                timezone=settings.timezone,
-            )
-            skipped += row_skipped
-            for event in events:
-                sink.send(event)
-                total += 1
-                if total % 500 == 0:
-                    print(f"[回放] 已发送 {total} 条")
-                if args.limit is not None and total >= args.limit:
-                    limit_reached = True
-                    break
-                if interval:
-                    time.sleep(interval)
-            if limit_reached:
+        for rows in iter_observation_batches(db_path, batch_size=500):
+            emit(rows)
+            if stop:
                 break
     except KeyboardInterrupt:
         print("[回放] 收到中断")
@@ -97,11 +90,7 @@ def run(args: argparse.Namespace) -> int:
 
 
 def main(argv: Optional[List[str]] = None) -> int:
-    if hasattr(sys.stdout, "reconfigure"):
-        try:
-            sys.stdout.reconfigure(encoding="utf-8")
-        except (OSError, ValueError):
-            pass
+    force_utf8_stdio()
     parser = build_parser()
     args = parser.parse_args(argv)
     try:

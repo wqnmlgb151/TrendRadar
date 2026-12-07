@@ -12,7 +12,7 @@ import json
 import re
 from dataclasses import asdict, dataclass, field
 from datetime import datetime
-from typing import Any, Dict, Iterable, List, Optional
+from typing import Any, Dict, List, Optional
 
 SCHEMA_VERSION = 1
 SENTIMENT_LABELS = ("positive", "neutral", "negative")
@@ -69,9 +69,6 @@ class Sentiment:
             raise ValueError(f"情感分数必须在 [-1, 1] 内: {self.score}")
         if not self.method:
             raise ValueError("情感方法不能为空")
-
-    def to_dict(self) -> Dict[str, Any]:
-        return asdict(self)
 
     @classmethod
     def from_dict(cls, data: Optional[Dict[str, Any]]) -> "Sentiment":
@@ -178,8 +175,3 @@ class NewsEvent:
     @classmethod
     def from_json(cls, payload: str) -> "NewsEvent":
         return cls.from_dict(json.loads(payload))
-
-
-def serialize_events(events: Iterable[NewsEvent]) -> List[str]:
-    """批量序列化，便于 Producer 统一编码。"""
-    return [event.to_json() for event in events]

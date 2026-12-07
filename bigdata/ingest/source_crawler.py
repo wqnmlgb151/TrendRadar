@@ -8,17 +8,15 @@
 from __future__ import annotations
 
 import argparse
-import sys
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import List, Optional, Sequence, Tuple
 
-from bigdata.common.schema import NewsEvent, build_event_id
-from bigdata.common.timeutil import DEFAULT_TIMEZONE, get_zone, now_iso
-from bigdata.ingest.sentiment import analyze_sentiment
-from bigdata.ingest.sinks import make_sink
-from bigdata.ingest.tokenizer import tokenize
-from bigdata.common.settings import Settings
+from bigdata.common.cli import add_common_args, force_utf8_stdio, settings_from_args
+from bigdata.common.schema import NewsEvent
+from bigdata.common.timeutil import EventTimeFactory, get_zone, now_iso
+from bigdata.ingest.event_builder import make_event
+from bigdata.ingest.sinks import SINK_KINDS, make_sink
 
 
 @dataclass
@@ -28,21 +26,23 @@ class CrawlResult:
 
 
 def crawl_once(
-    timezone: str = DEFAULT_TIMEZONE,
+    timezone: Optional[str] = None,
     platform_ids: Optional[Sequence[str]] = None,
 ) -> CrawlResult:
     """调用 TrendRadar 采集一次热榜并转换成事件。"""
+    from trendradar.context import AppContext
     from trendradar.core import load_config
     from trendradar.crawler import DataFetcher
+    from trendradar.storage.base import convert_crawl_results_to_news_data
 
-    config = load_config()
-    if not config.get("ENABLE_CRAWLER", True):
+    ctx = AppContext(load_config())
+    if not ctx.config.get("ENABLE_CRAWLER", True):
         raise RuntimeError("TrendRadar 配置中热榜采集已关闭（platforms.enabled=false）")
 
     selected = set(platform_ids or [])
     ids: List[Tuple[str, str]] = []
     domain_rules = {}
-    for platform in config.get("PLATFORMS", []):
+    for platform in ctx.platforms:
         platform_id = platform.get("id", "")
         if not platform_id or (selected and platform_id not in selected):
             continue
@@ -54,45 +54,51 @@ def crawl_once(
     if not ids:
         raise RuntimeError("没有可采集的平台，请检查 config/config.yaml")
 
-    proxy_url = config.get("DEFAULT_PROXY", "") if config.get("USE_PROXY", False) else ""
+    proxy_url = (
+        ctx.config.get("DEFAULT_PROXY", "")
+        if ctx.config.get("USE_PROXY", False)
+        else ""
+    )
     fetcher = DataFetcher(
         proxy_url=proxy_url or None,
-        api_url=config.get("PLATFORMS_API_URL") or None,
+        api_url=ctx.config.get("PLATFORMS_API_URL") or None,
     )
     results, id_to_name, failed_ids = fetcher.crawl_websites(
         ids,
-        request_interval=int(config.get("REQUEST_INTERVAL", 100)),
+        request_interval=int(ctx.config.get("REQUEST_INTERVAL", 100)),
         domain_rules=domain_rules,
     )
 
-    now = datetime.now(get_zone(timezone))
+    effective_timezone = timezone or ctx.timezone
+    now = datetime.now(get_zone(effective_timezone))
     crawl_date = now.strftime("%Y-%m-%d")
     crawl_time = now.strftime("%H:%M")
-    event_time = now.replace(second=0, microsecond=0).isoformat()
-    ingest_ts = now_iso(timezone)
+    time_factory = EventTimeFactory(crawl_date, effective_timezone)
+    event_time = time_factory.at(crawl_time)
+    ingest_ts = now_iso(effective_timezone)
 
+    news_data = convert_crawl_results_to_news_data(
+        results,
+        id_to_name,
+        failed_ids,
+        crawl_time,
+        crawl_date,
+    )
     events: List[NewsEvent] = []
-    for platform_id, titles in results.items():
-        platform_name = id_to_name.get(platform_id, platform_id)
-        for title, data in titles.items():
-            ranks = data.get("ranks", [])
-            rank = int(ranks[0]) if ranks else 99
-            url = data.get("url", "")
-            mobile_url = data.get("mobileUrl", "")
+    for source_id, items in news_data.items.items():
+        platform_name = news_data.id_to_name.get(source_id, source_id)
+        for item in items:
             events.append(
-                NewsEvent(
-                    event_id=build_event_id(platform_id, url, title, event_time, rank),
+                make_event(
+                    platform_id=item.source_id,
+                    platform_name=platform_name,
+                    title=item.title,
+                    url=item.url,
+                    mobile_url=item.mobile_url,
+                    rank=item.rank,
                     event_time=event_time,
                     crawl_date=crawl_date,
                     crawl_time=crawl_time,
-                    platform_id=platform_id,
-                    platform_name=platform_name,
-                    title=title,
-                    url=url,
-                    mobile_url=mobile_url,
-                    rank=rank,
-                    sentiment=analyze_sentiment(title),
-                    tokens=tokenize(title),
                     ingest_ts=ingest_ts,
                 )
             )
@@ -101,26 +107,17 @@ def crawl_once(
 
 
 def main(argv: Optional[List[str]] = None) -> int:
-    if hasattr(sys.stdout, "reconfigure"):
-        try:
-            sys.stdout.reconfigure(encoding="utf-8")
-        except (OSError, ValueError):
-            pass
+    force_utf8_stdio()
 
     parser = argparse.ArgumentParser(description="独立采集一次并发送事件")
     parser.add_argument("--platform", action="append", help="只采集指定平台 ID，可重复")
-    parser.add_argument("--sink", choices=("dry-run", "file", "kafka"), default="dry-run")
-    parser.add_argument("--output", help="file sink 的输出路径")
-    parser.add_argument("--timezone", help="覆盖配置时区")
-    parser.add_argument("--max-print", type=int, default=5)
+    add_common_args(parser, SINK_KINDS)
     args = parser.parse_args(argv)
 
-    settings = Settings.from_env()
-    if args.timezone:
-        settings.timezone = args.timezone
+    settings = settings_from_args(args)
 
     try:
-        result = crawl_once(settings.timezone, args.platform)
+        result = crawl_once(args.timezone, args.platform)
     except RuntimeError as exc:
         print(f"[独立采集] {exc}")
         return 2

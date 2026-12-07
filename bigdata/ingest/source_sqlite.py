@@ -17,8 +17,9 @@ from pathlib import Path
 from typing import Callable, Iterable, Iterator, List, Optional, Tuple
 from urllib.parse import quote
 
-from bigdata.common.schema import NewsEvent, build_event_id, normalize_crawl_time
-from bigdata.common.timeutil import DEFAULT_TIMEZONE, now_iso, to_event_time
+from bigdata.common.schema import NewsEvent, Sentiment, normalize_crawl_time
+from bigdata.common.timeutil import DEFAULT_TIMEZONE, EventTimeFactory, now_iso
+from bigdata.ingest.event_builder import make_event
 from bigdata.ingest.sentiment import analyze_sentiment
 from bigdata.ingest.tokenizer import tokenize
 
@@ -132,18 +133,27 @@ def read_observations(
     ]
 
 
-def iter_observations(
+def iter_observation_batches(
     db_path: Path,
     batch_size: int = 1000,
-) -> Iterator[ObservationRow]:
-    """分页遍历整库，供回放器使用。"""
+) -> Iterator[List[ObservationRow]]:
+    """分页遍历整库，每次返回一批观测。"""
     last_id = 0
     while True:
         rows = read_observations(db_path, after_id=last_id, limit=batch_size)
         if not rows:
             return
-        yield from rows
+        yield rows
         last_id = rows[-1].history_id
+
+
+def iter_observations(
+    db_path: Path,
+    batch_size: int = 1000,
+) -> Iterator[ObservationRow]:
+    """分页遍历整库，逐行产出。"""
+    for rows in iter_observation_batches(db_path, batch_size):
+        yield from rows
 
 
 def build_events(
@@ -152,7 +162,7 @@ def build_events(
     timezone: str = DEFAULT_TIMEZONE,
     mode: str = "observation",
     tokenize_func: Callable[[str], List[str]] = tokenize,
-    sentiment_func: Callable[[str], object] = analyze_sentiment,
+    sentiment_func: Callable[[str], Sentiment] = analyze_sentiment,
 ) -> Tuple[List[NewsEvent], int]:
     """把观测行转换为事件；返回 (events, skipped)。"""
     if mode not in ("observation", "new-only"):
@@ -161,6 +171,7 @@ def build_events(
     events: List[NewsEvent] = []
     skipped = 0
     ingest_ts = now_iso(timezone)
+    time_factory = EventTimeFactory(crawl_date, timezone)
 
     for row in rows:
         try:
@@ -174,29 +185,20 @@ def build_events(
                 skipped += 1
                 continue
 
-            event_time = to_event_time(crawl_date, crawl_time, timezone)
-            sentiment = sentiment_func(row.title)
             events.append(
-                NewsEvent(
-                    event_id=build_event_id(
-                        row.platform_id,
-                        row.url,
-                        row.title,
-                        event_time,
-                        row.rank,
-                    ),
-                    event_time=event_time,
-                    crawl_date=crawl_date,
-                    crawl_time=crawl_time,
+                make_event(
                     platform_id=row.platform_id,
                     platform_name=row.platform_name,
                     title=row.title,
                     url=row.url,
                     mobile_url=row.mobile_url,
                     rank=row.rank,
-                    sentiment=sentiment,  # type: ignore[arg-type]
-                    tokens=tokenize_func(row.title),
+                    event_time=time_factory.at(crawl_time),
+                    crawl_date=crawl_date,
+                    crawl_time=crawl_time,
                     ingest_ts=ingest_ts,
+                    sentiment=sentiment_func(row.title),
+                    tokens=tokenize_func(row.title),
                 )
             )
         except (TypeError, ValueError):

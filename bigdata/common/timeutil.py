@@ -34,24 +34,29 @@ def get_zone(timezone: str = DEFAULT_TIMEZONE) -> tzinfo:
         return datetime_timezone(timedelta(hours=hours))
 
 
+class EventTimeFactory:
+    """同一批事件共享日期与时区解析，只对每条记录做 replace。"""
+
+    def __init__(self, crawl_date: str, timezone: str = DEFAULT_TIMEZONE):
+        try:
+            self._day = datetime.strptime(crawl_date, "%Y-%m-%d")
+        except (TypeError, ValueError) as exc:
+            raise ValueError(f"非法 crawl_date: {crawl_date!r}，期望 YYYY-MM-DD") from exc
+        self._tz = get_zone(timezone)
+
+    def at(self, crawl_time: str) -> str:
+        hhmm = normalize_crawl_time(crawl_time)
+        hour, minute = (int(part) for part in hhmm.split(":"))
+        return self._day.replace(hour=hour, minute=minute, tzinfo=self._tz).isoformat()
+
+
 def to_event_time(
     crawl_date: str,
     crawl_time: str,
     timezone: str = DEFAULT_TIMEZONE,
 ) -> str:
     """把 `2025-12-07` + `10-33` 转成 `2025-12-07T10:33:00+08:00`。"""
-    try:
-        datetime.strptime(crawl_date, "%Y-%m-%d")
-    except (TypeError, ValueError) as exc:
-        raise ValueError(f"非法 crawl_date: {crawl_date!r}，期望 YYYY-MM-DD") from exc
-
-    hhmm = normalize_crawl_time(crawl_time)
-    try:
-        naive = datetime.strptime(f"{crawl_date} {hhmm}", "%Y-%m-%d %H:%M")
-    except ValueError as exc:
-        raise ValueError(f"无法组合日期与时间: {crawl_date!r} {crawl_time!r}") from exc
-
-    return naive.replace(tzinfo=get_zone(timezone)).isoformat()
+    return EventTimeFactory(crawl_date, timezone).at(crawl_time)
 
 
 def now_iso(timezone: str = DEFAULT_TIMEZONE) -> str:
