@@ -21,6 +21,25 @@
 | `bigdata/ingest/state.py` | 水位持久化 |
 | `bigdata/tools/replay.py` | 历史回放 |
 
+## 已实现命令
+
+```bash
+# 干跑：只看前 5 条事件
+uv run python -m bigdata.ingest.producer --db output/news/2025-12-27.db --sink dry-run
+
+# 写本地 JSONL（默认 data/raw/events.jsonl）
+uv run python -m bigdata.ingest.producer --db output/news/2025-12-27.db --sink file
+
+# 持续跟踪当天数据库（VM 上接 Kafka）
+uv run python -m bigdata.ingest.producer --db output/news --date 2025-12-27 --sink kafka --follow
+
+# 只发新增标题
+uv run python -m bigdata.ingest.producer --db output/news/2025-12-27.db --mode new-only --sink dry-run
+
+# 历史回放
+uv run python -m bigdata.tools.replay --db output/news/2025-12-27.db --rate 30 --sink file
+```
+
 ## 实验设计
 
 | 实验 | 变量 | 指标 |

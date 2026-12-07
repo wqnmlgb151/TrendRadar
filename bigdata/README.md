@@ -6,7 +6,7 @@
 TrendRadar → SQLite → Producer → Kafka → HDFS → Hive → Spark → MySQL → FastAPI + ECharts
 ```
 
-当前状态：**Phase 0 骨架**。已完成事件契约、运行配置、资源配置档位与环境体检；采集、数仓、流处理、批处理与服务模块按计划逐阶段实现。
+当前状态：**Phase 1 已完成**。已具备事件契约、运行配置、资源档位、环境体检、SQLite 读取、情感/分词、Producer（dry-run / JSONL / Kafka）与历史回放；数仓、流处理、批处理与服务模块按计划逐阶段实现。
 
 ## 目录
 
@@ -25,11 +25,21 @@ TrendRadar → SQLite → Producer → Kafka → HDFS → Hive → Spark → MyS
 ## 快速开始（Phase 0，本机即可）
 
 ```bash
+# 可选依赖（Kafka 客户端、jieba、FastAPI 等；PySpark 由 VM 的 Spark 提供）
+uv sync --extra bigdata
+
 # 环境体检（Windows 上缺少 Hadoop 命令属正常）
 uv run python -m bigdata.tools.doctor --profile medium-20g
 
-# 事件契约与档位建议的单元测试
-uv run python -m unittest tests.test_bigdata_schema tests.test_bigdata_doctor -v
+# 大数据单测
+uv run python -m unittest tests.test_bigdata_schema tests.test_bigdata_source_sqlite tests.test_bigdata_producer -v
+
+# Producer：SQLite → 事件（先干跑，再写 JSONL）
+uv run python -m bigdata.ingest.producer --db output/news/2025-12-27.db --sink dry-run
+uv run python -m bigdata.ingest.producer --db output/news/2025-12-27.db --sink file
+
+# 历史回放：按 30 条/秒重新发送，用于演示实时窗口
+uv run python -m bigdata.tools.replay --db output/news/2025-12-27.db --rate 30 --sink file
 ```
 
 ## 配置方式

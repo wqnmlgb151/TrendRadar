@@ -60,6 +60,9 @@ class Settings:
     """流水线运行参数。字段名与 BIGDATA_* / KAFKA_* 环境变量对应。"""
 
     profile: str = DEFAULT_PROFILE
+    timezone: str = "Asia/Shanghai"
+    state_path: str = "data/state/ingest_state.json"
+    event_file: str = "data/raw/events.jsonl"
     kafka_bootstrap: str = "localhost:9092"
     kafka_topic: str = "trendradar.news.raw"
     kafka_dlq_topic: str = "trendradar.news.dlq"
@@ -84,6 +87,9 @@ class Settings:
     def from_env(cls) -> "Settings":
         return cls(
             profile=_env_str("BIGDATA_PROFILE", DEFAULT_PROFILE),
+            timezone=_env_str("BIGDATA_TIMEZONE", "Asia/Shanghai"),
+            state_path=_env_str("BIGDATA_STATE_PATH", "data/state/ingest_state.json"),
+            event_file=_env_str("BIGDATA_EVENT_FILE", "data/raw/events.jsonl"),
             kafka_bootstrap=_env_str("KAFKA_BOOTSTRAP_SERVERS", "localhost:9092"),
             kafka_topic=_env_str("KAFKA_TOPIC", "trendradar.news.raw"),
             kafka_dlq_topic=_env_str("KAFKA_DLQ_TOPIC", "trendradar.news.dlq"),
@@ -110,7 +116,8 @@ class Settings:
 
     def describe(self) -> str:
         return (
-            f"profile={self.profile} kafka={self.kafka_bootstrap}/{self.kafka_topic} "
+            f"profile={self.profile} tz={self.timezone} "
+            f"kafka={self.kafka_bootstrap}/{self.kafka_topic} "
             f"hdfs={self.hdfs_uri}{self.hdfs_base} spark={self.spark_master} "
             f"executor={self.spark_executor_memory}x{self.spark_executor_instances} "
             f"shuffle_partitions={self.spark_shuffle_partitions}"

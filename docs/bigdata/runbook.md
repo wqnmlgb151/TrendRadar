@@ -106,7 +106,7 @@ beeline -u jdbc:hive2://localhost:10000 -e "show databases;"
 | Phase | 内容 | 状态 |
 |-------|------|------|
 | 0 | 骨架、事件契约、档位、体检 | 已完成 |
-| 1 | Producer / 情感 / 回放 | 待开始 |
+| 1 | Producer / 情感 / 分词 / 回放 | 已完成（本机；Kafka 端到端待 VM） |
 | 2 | Hadoop / YARN / Kafka / Hive / MySQL 安装 | 待开始 |
 | 3 | ODS / DWD / DWS | 待开始 |
 | 4 | 实时窗口分析 | 待开始 |
