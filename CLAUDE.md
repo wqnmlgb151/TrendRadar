@@ -30,7 +30,8 @@ uv run python -m trendradar --test-notification
 ### Python 测试（unittest，非 pytest）
 
 ```bash
-uv run python -m unittest discover -s tests -v
+# Windows 控制台默认 GBK，doctor 相关测试需要 UTF-8
+PYTHONIOENCODING=utf-8 uv run python -m unittest discover -s tests -v
 uv run python -m unittest tests.test_frequency -v          # 单个模块
 uv run python -m unittest tests.test_frequency.GlobalFilterTests.test_global_filter_supports_regular_expressions -v
 ```
@@ -41,8 +42,14 @@ uv run python -m unittest tests.test_frequency.GlobalFilterTests.test_global_fil
 # 环境体检（Windows 上缺少 Hadoop 命令属正常）
 uv run python -m bigdata.tools.doctor --profile medium-20g
 
-# Phase 0 单元测试
-uv run python -m unittest tests.test_bigdata_schema tests.test_bigdata_doctor -v
+# 安装大数据可选依赖（Kafka / jieba / FastAPI 等；PySpark 由 VM 的 Spark 提供）
+uv sync --extra bigdata
+
+# Producer：SQLite → 事件（dry-run / file / kafka）
+uv run python -m bigdata.ingest.producer --db output/news/2025-12-27.db --sink dry-run
+
+# 历史回放（演示实时窗口）
+uv run python -m bigdata.tools.replay --db output/news/2025-12-27.db --rate 30 --sink file
 ```
 
 资源档位在 `infra/profiles/`；VM 规格、端口与阶段状态见 `docs/bigdata/runbook.md`。
@@ -155,7 +162,7 @@ load_config() → AppContext → Scheduler.resolve()
 - **模块分工**：`ingest/`（A 采集接入）、`warehouse/`（C 数仓）、`streaming/`（D 实时）、`batch/`（E 批处理与 MLlib）、`serving/`（F API/大屏）、`tools/`（回放、体检）。
 - **报告提纲**：`docs/bigdata/members/member-{a..f}.md`；架构与数据流见 `docs/bigdata/architecture.md`。
 - **依赖边界**：`bigdata.common` 与 `bigdata.tools.doctor` 必须能在未安装 Spark/Kafka 依赖时导入；重依赖在 Phase 1 以可选依赖组引入。
-- **当前阶段**：Phase 0 已完成；下一步实现 `bigdata/ingest/` 的 Producer。
+- **当前阶段**：Phase 0 与 Phase 1 已完成（事件契约、档位、体检、Producer/情感/分词/回放）；下一步 Phase 2 在 Ubuntu VM 上搭 Hadoop/YARN/Kafka/Hive/MySQL。
 
 ## 关键约定
 
