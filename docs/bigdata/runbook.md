@@ -1,0 +1,115 @@
+# 运维手册（Runbook）
+
+## 1. VM 规格
+
+| 项目 | 默认值 |
+|------|--------|
+| CPU | 2 处理器 × 4 核 = 8 vCPU |
+| 内存 | 20 GB |
+| 系统盘 | 60 GB |
+| 数据盘 | 140 GB，挂载 `/data` |
+| swap | 8 GB 文件（兜底，不作为性能方案） |
+| 系统 | Ubuntu 22.04 LTS |
+| 网络 | 桥接；宿主机可直接访问 VM IP |
+| JDK | 11 |
+| Python（PySpark） | 3.11 |
+
+宿主机 32 GB 时给 VM 20 GB，Windows 保留 12 GB；若只能给 16 GB，改用 `small-16g` 档并让流/批错峰。
+
+## 2. 服务与端口
+
+| 服务 | 端口 | 说明 |
+|------|------|------|
+| SSH | 22 | 管理入口 |
+| Kafka | 9092 | 仅 VM 内或受控网络 |
+| HDFS NameNode UI | 9870 | 浏览器访问 |
+| YARN ResourceManager UI | 8088 | 浏览器访问 |
+| HiveServer2 | 10000 | 可选，默认关闭 |
+| MySQL | 3306 | 仅监听 127.0.0.1 |
+| FastAPI / 大屏 | 8000 | 浏览器访问 |
+
+## 3. 目录约定
+
+```
+/opt/bigdata/            # Hadoop / Hive / Spark / Kafka 安装目录
+/data/hadoop/name        # NameNode 元数据
+/data/hadoop/data        # DataNode 数据
+/data/kafka-logs         # Kafka 日志
+/data/mysql              # MySQL 数据
+/data/checkpoints        # 本地临时 checkpoint（正式 checkpoint 在 HDFS）
+```
+
+## 4. 档位
+
+```bash
+# 查看档位
+cat infra/profiles/medium-20g.env
+
+# 体检（在 VM 上执行）
+python -m bigdata.tools.doctor --profile medium-20g
+
+# 安装（Phase 2 实现）
+bash infra/vm/bootstrap.sh --profile medium-20g
+```
+
+档位变量会写入 `/etc/profile.d/bigdata.sh`，包括 `BIGDATA_PROFILE`、`SPARK_EXECUTOR_MEMORY`、`YARN_NM_MEMORY_MB` 等。
+
+## 5. 常用命令（Phase 2 完成后）
+
+```bash
+# 服务状态
+systemctl status hadoop-namenode hadoop-datanode yarn-resourcemanager yarn-nodemanager
+systemctl status kafka mysql hive-metastore
+
+# HDFS
+hdfs dfs -ls /
+hdfs dfs -df -h
+hdfs fsck /trendradar -files -blocks
+
+# YARN
+yarn node -list
+yarn application -list
+
+# Kafka
+kafka-topics.sh --bootstrap-server localhost:9092 --list
+kafka-consumer-groups.sh --bootstrap-server localhost:9092 --describe --group realtime-analytics
+
+# Hive
+spark-sql -e "show databases;"
+# 若启用 HiveServer2
+beeline -u jdbc:hive2://localhost:10000 -e "show databases;"
+```
+
+## 6. 故障排查
+
+| 现象 | 先查 |
+|------|------|
+| NameNode 启动失败 | `hdfs-site.xml` 路径、`/data/hadoop/name` 权限、格式化是否重复 |
+| DataNode 不上线 | `hdfs dfsadmin -report`、防火墙、`dfs.datanode.data.dir` |
+| YARN 任务一直 ACCEPTED | `yarn node -list`、NodeManager 内存/vcore 是否耗尽 |
+| Spark 报 `No space left` | `df -h /data`、HDFS 配额、checkpoint 是否堆积 |
+| Kafka 消费者延迟高 | `kafka-consumer-groups.sh --describe`、`maxOffsetsPerTrigger` |
+| Hive 表查不到数据 | 分区是否 `MSCK REPAIR TABLE`、HDFS 路径是否与 `LOCATION` 一致 |
+| 流任务重启后重复累计 | checkpoint 是否在 HDFS、MySQL 是否按窗口键 upsert |
+| 大屏无数据 | API 是否连上 MySQL、实时任务是否在跑、端口是否放行 |
+
+## 7. 备份与恢复（B 的报告素材）
+
+- HDFS 元数据：定期 `hdfs dfsadmin -saveNamespace`，备份 `/data/hadoop/name`。
+- 业务数据：`hdfs dfs -cp` 或 `distcp` 到备份目录；Hive 表为外部表，删表不删数据。
+- MySQL：`mysqldump` 备份 metastore 与 serving 库。
+- 单机双 DataNode 可演示：停一个 DataNode，复制因子 2 仍可读；重启后自动补齐副本。
+- 真实生产建议 3 节点、复制因子 3；单机实验的结论要写明“同一物理磁盘，不防磁盘故障”。
+
+## 8. 阶段状态
+
+| Phase | 内容 | 状态 |
+|-------|------|------|
+| 0 | 骨架、事件契约、档位、体检 | 已完成 |
+| 1 | Producer / 情感 / 回放 | 待开始 |
+| 2 | Hadoop / YARN / Kafka / Hive / MySQL 安装 | 待开始 |
+| 3 | ODS / DWD / DWS | 待开始 |
+| 4 | 实时窗口分析 | 待开始 |
+| 5 | 批处理与 MLlib | 待开始 |
+| 6 | FastAPI + ECharts | 待开始 |
+| 7 | 联调与报告 | 待开始 |
