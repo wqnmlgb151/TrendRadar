@@ -8,7 +8,7 @@ TrendRadar 是热点新闻聚合、分析与推送工具：抓取热榜（newsno
 
 技术栈：Python 3.12+（uv 管理）、SQLite、FastMCP 2.0、LiteLLM；编辑器为 React 19 + Vite + Tailwind + CodeMirror。
 
-本 fork 计划在 TrendRadar 之上完成大数据课程作业（2026-12 起）。初始化阶段只新增本文件，未改动代码；后续改动尽量沿用现有分层，并保持与上游配置、报告结构兼容。
+本 fork 在 TrendRadar 之上扩展「热点舆情大数据分析平台」（2026-12 起）：保留应用层，新增 Kafka → HDFS → Hive → Spark → FastAPI/ECharts 流水线。代码在 `bigdata/` 与 `infra/`，架构、事件契约、成员分工见 `docs/bigdata/`。当前处于 Phase 0（事件契约、资源配置档位、环境体检），后续阶段按 `docs/bigdata/runbook.md` 的阶段表推进。
 
 ## 常用命令
 
@@ -34,6 +34,18 @@ uv run python -m unittest discover -s tests -v
 uv run python -m unittest tests.test_frequency -v          # 单个模块
 uv run python -m unittest tests.test_frequency.GlobalFilterTests.test_global_filter_supports_regular_expressions -v
 ```
+
+### 大数据流水线（`bigdata/`）
+
+```bash
+# 环境体检（Windows 上缺少 Hadoop 命令属正常）
+uv run python -m bigdata.tools.doctor --profile medium-20g
+
+# Phase 0 单元测试
+uv run python -m unittest tests.test_bigdata_schema tests.test_bigdata_doctor -v
+```
+
+资源档位在 `infra/profiles/`；VM 规格、端口与阶段状态见 `docs/bigdata/runbook.md`。
 
 ### MCP Server
 
@@ -135,6 +147,15 @@ load_config() → AppContext → Scheduler.resolve()
 - `.github/workflows/crawler.yml`：每小时定时跑 `uv run python -m trendradar`，带 7 天试用期检查与 Cloudflare Pages 可选部署。
 - `.github/workflows/deploy-editor.yml`：编辑器测试、构建、校验后发布 GitHub Pages。
 - `docker/entrypoint.sh` 用 supercronic 跑 cron（`CRON_SCHEDULE`、`RUN_MODE=cron|once`），`docker/manage.py` 提供容器内 Web 服务器与手动执行；MCP 镜像见 `docker/Dockerfile.mcp`。
+
+## 大数据扩展（`bigdata/`）
+
+- **事件契约**：`bigdata/common/schema.py` 与 `docs/bigdata/event-contract.md` 必须同步；字段变更要提升 `SCHEMA_VERSION`。
+- **配置**：`bigdata/common/settings.py` 只依赖标准库，通过环境变量读取；资源档位在 `infra/profiles/`，不要把内存/executor 参数硬编码进业务代码。
+- **模块分工**：`ingest/`（A 采集接入）、`warehouse/`（C 数仓）、`streaming/`（D 实时）、`batch/`（E 批处理与 MLlib）、`serving/`（F API/大屏）、`tools/`（回放、体检）。
+- **报告提纲**：`docs/bigdata/members/member-{a..f}.md`；架构与数据流见 `docs/bigdata/architecture.md`。
+- **依赖边界**：`bigdata.common` 与 `bigdata.tools.doctor` 必须能在未安装 Spark/Kafka 依赖时导入；重依赖在 Phase 1 以可选依赖组引入。
+- **当前阶段**：Phase 0 已完成；下一步实现 `bigdata/ingest/` 的 Producer。
 
 ## 关键约定
 
