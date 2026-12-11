@@ -77,13 +77,14 @@ trendradar/     # TrendRadar application layer
 
 - [Architecture and data flow](docs/bigdata/architecture.md)
 - [Measured results and reproduction](docs/bigdata/results.md)
+- [End-to-end process and principles (Chinese)](docs/bigdata/full-process.md)
 - [Runbook](docs/bigdata/runbook.md)
 - [Single-file defense slides](docs/bigdata/defense.html)
 
 ## Versions
 
 - `master`: engineering showcase branch.
-- Milestone tags: `bigdata-v0.1-scaffold` → `bigdata-v1.5.0`.
+- Milestone tags: `bigdata-v0.1-scaffold` → `bigdata-v1.5.1`.
 
 ## License and Attribution
 

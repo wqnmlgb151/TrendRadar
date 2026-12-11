@@ -83,12 +83,13 @@ trendradar/     # TrendRadar 原有应用层
 - [系统架构与数据流](docs/bigdata/architecture.md)
 - [实测结果与复现](docs/bigdata/results.md)
 - [运维手册](docs/bigdata/runbook.md)
+- [全流程拆解与原理分析](docs/bigdata/full-process.md)
 - [单文件答辩 PPT](docs/bigdata/defense.html)
 
 ## 版本
 
 - `master`：工程项目展示分支。
-- 里程碑标签：`bigdata-v0.1-scaffold` → `bigdata-v1.5.0`。
+- 里程碑标签：`bigdata-v0.1-scaffold` → `bigdata-v1.5.1`。
 
 ## 许可证与归属
 

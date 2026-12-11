@@ -6,7 +6,7 @@
 TrendRadar → SQLite → Producer → Kafka → HDFS → Hive → Spark → MySQL → FastAPI + ECharts
 ```
 
-当前状态：**Phase 7 展示化完成**。全链路常驻：Kafka → ODS/DWD/DWS → 实时窗口/新闻流/ADS/MLlib → FastAPI + ECharts（`:8000`）。实测结果与六名成员可引用数据见 `docs/bigdata/results.md`；单文件答辩 PPT 见 `docs/bigdata/defense.html`。自动抓取每 5 分钟、DWD/DWS 每小时、ADS/ML 每 6 小时由 systemd timer 触发；大屏支持 5/15/30/60 分钟统计窗口切换和每图 10 秒倒计时。
+当前状态：**Phase 7 展示化完成**。全链路常驻：Kafka → ODS/DWD/DWS → 实时窗口/新闻流/ADS/MLlib → FastAPI + ECharts（`:8000`）。实测结果见 `docs/bigdata/results.md`；全流程拆解与原理分析见 `docs/bigdata/full-process.md`；单文件答辩 PPT 见 `docs/bigdata/defense.html`。自动抓取每 5 分钟、DWD/DWS 每小时、ADS/ML 每 6 小时由 systemd timer 触发；大屏支持 5/15/30/60 分钟统计窗口切换和每图 10 秒倒计时。
 
 ## 目录
 
