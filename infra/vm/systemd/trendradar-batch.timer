@@ -1,0 +1,10 @@
+[Unit]
+Description=Run TrendRadar hourly DWD/DWS batch
+
+[Timer]
+OnCalendar=*-*-* *:15:00
+Persistent=true
+Unit=trendradar-batch.service
+
+[Install]
+WantedBy=timers.target

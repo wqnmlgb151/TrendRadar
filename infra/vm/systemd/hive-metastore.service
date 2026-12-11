@@ -1,0 +1,25 @@
+[Unit]
+Description=Hive Metastore
+After=network-online.target mysql.service hadoop-namenode.service hadoop-datanode.service
+Wants=network-online.target mysql.service
+
+[Service]
+Type=simple
+User=ubuntu
+Group=ubuntu
+Environment=JAVA_HOME=/usr/lib/jvm/java-8-openjdk-amd64
+Environment=HADOOP_HOME=/opt/bigdata/hadoop
+Environment=HADOOP_CONF_DIR=/opt/bigdata/hadoop/etc/hadoop
+Environment=HIVE_HOME=/opt/bigdata/hive
+Environment=HIVE_CONF_DIR=/opt/bigdata/hive/conf
+Environment=HIVE_LOG_DIR=/data/logs/hive
+Environment=HIVE_PID_DIR=/data/hadoop/pids
+Environment=PATH=/opt/bigdata/hive/bin:/opt/bigdata/hadoop/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=/opt/bigdata/hive/bin/hive --service metastore
+Restart=on-failure
+RestartSec=10
+LimitNOFILE=65536
+TimeoutStartSec=300
+
+[Install]
+WantedBy=multi-user.target

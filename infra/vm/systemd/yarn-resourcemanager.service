@@ -1,0 +1,24 @@
+[Unit]
+Description=YARN ResourceManager
+After=network-online.target hadoop-namenode.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ubuntu
+Group=ubuntu
+Environment=JAVA_HOME=/usr/lib/jvm/java-8-openjdk-amd64
+Environment=HADOOP_HOME=/opt/bigdata/hadoop
+Environment=HADOOP_CONF_DIR=/opt/bigdata/hadoop/etc/hadoop
+Environment=YARN_LOG_DIR=/data/logs/yarn
+Environment=YARN_PID_DIR=/data/hadoop/pids
+Environment=YARN_IDENT_STRING=ubuntu
+Environment=PATH=/opt/bigdata/hadoop/bin:/opt/bigdata/hadoop/sbin:/usr/local/bin:/usr/bin:/bin
+ExecStart=/opt/bigdata/hadoop/bin/yarn resourcemanager
+Restart=on-failure
+RestartSec=5
+LimitNOFILE=65536
+TimeoutStartSec=300
+
+[Install]
+WantedBy=multi-user.target

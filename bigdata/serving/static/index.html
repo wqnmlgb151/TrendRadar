@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TrendRadar · 热点舆情大数据平台</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <h1>TrendRadar · 热点舆情大数据平台</h1>
+        <p>Kafka → HDFS → Hive → Spark → MySQL</p>
+      </div>
+      <div class="status">
+        <span id="status-dot" class="dot pending"></span>
+        <span id="status-text">连接中…</span>
+        <span id="last-update"></span>
+      </div>
+    </header>
+
+    <main>
+      <section class="kpis">
+        <div class="kpi">
+          <span>实时热词行</span>
+          <strong id="kpi-hot">-</strong>
+        </div>
+        <div class="kpi">
+          <span>实时情感行</span>
+          <strong id="kpi-sent">-</strong>
+        </div>
+        <div class="kpi">
+          <span>新闻流行</span>
+          <strong id="kpi-news">-</strong>
+        </div>
+        <div class="kpi">
+          <span>平台报表行</span>
+          <strong id="kpi-platform">-</strong>
+        </div>
+        <div class="kpi">
+          <span>主题聚类行</span>
+          <strong id="kpi-topic">-</strong>
+        </div>
+      </section>
+
+      <section class="card news-card">
+        <div class="news-head">
+          <h2>实时新闻流</h2>
+          <div class="filters">
+            <select id="newsPlatform"><option value="">全部平台</option></select>
+            <select id="newsSentiment">
+              <option value="">全部情感</option>
+              <option value="positive">positive</option>
+              <option value="neutral">neutral</option>
+              <option value="negative">negative</option>
+            </select>
+            <input id="newsKeyword" type="search" placeholder="搜索标题，回车过滤" />
+          </div>
+        </div>
+        <div id="newsList" class="news-list"></div>
+      </section>
+
+      <section class="grid">
+        <article class="card">
+          <h2>实时热词 Top 20</h2>
+          <div id="hotwordChart" class="chart"></div>
+        </article>
+
+        <article class="card">
+          <h2>实时情感（最新窗口）</h2>
+          <div id="sentimentChart" class="chart"></div>
+        </article>
+
+        <article class="card">
+          <h2>各平台最近窗口事件数</h2>
+          <div id="platformChart" class="chart"></div>
+        </article>
+
+        <article class="card">
+          <h2>关键词 Top 20</h2>
+          <div id="keywordChart" class="chart"></div>
+        </article>
+
+        <article class="card wide">
+          <h2>情感趋势（按小时）</h2>
+          <div id="trendChart" class="chart"></div>
+        </article>
+
+        <article class="card wide">
+          <h2>主题聚类（KMeans / LDA）</h2>
+          <div class="table-wrap">
+            <table id="topicTable">
+              <thead>
+                <tr>
+                  <th>方法</th>
+                  <th>簇 / 主题</th>
+                  <th>名称</th>
+                  <th>新闻数</th>
+                  <th>指标</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <footer>
+      <span>数据源：TrendRadar 热榜事件</span>
+      <span>刷新：10 秒</span>
+    </footer>
+
+    <script src="/static/echarts.min.js"></script>
+    <script src="/static/app.js"></script>
+  </body>
+</html>

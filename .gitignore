@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# 本地配置与密钥
+.env
+.env.local
+.env.*.local
+# docker/.env 是仓库自带的部署模板，保持跟踪
+!docker/.env
+
+# 大数据运行时产物
+data/
+checkpoints/
+spark-warehouse/
+metastore_db/
+derby.log
+*.log
+infra/vm/downloads/
+infra/vm/conf/generated/
+*.tmp
+
+# 编辑器构建产物
+editor/node_modules/
+editor/dist/
+editor/dist-single/
+editor/.vite/
+editor/*.tsbuildinfo
+
+# 系统与 IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+.local/

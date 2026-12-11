@@ -56,6 +56,36 @@
 
 <br>
 
+---
+
+## 🎓 大数据课程作业：热点舆情分析平台（本仓库展示版）
+
+本仓库同时作为**大数据课程作业展示**，在 TrendRadar 原有「多源采集 + 报告/推送」应用层之外，补了一条标准批流一体流水线：
+
+```text
+TrendRadar → Producer → Kafka → HDFS / Hive (ODS/DWD/DWS)
+                              ├─ Spark Structured Streaming → MySQL 实时表
+                              └─ Spark SQL / MLlib → ADS → MySQL
+                                                        ↓
+                                              FastAPI + ECharts 大屏
+```
+
+- **六人分工**：A 采集接入、B 分布式存储与运维、C 数仓分层、D 流处理、E 批处理与挖掘、F 可视化与集成。
+- **实测数据**：5,598 条真实热榜事件；ODS/DWD 5,598；DWS 平台 230 / 关键词 29,427 / 情感 541；实时热词 15 万+ 行；ADS 平台 11 / 关键词 50 / 情感 63；KMeans k=4、LDA k=5。
+- **实时新闻流**：大屏展示单条热点，标题可直接跳转原文，10 秒自动刷新。
+- **展示入口**：
+  - 架构与数据流：[`docs/bigdata/architecture.md`](docs/bigdata/architecture.md)
+  - 实测结果与复现：[`docs/bigdata/results.md`](docs/bigdata/results.md)
+  - 运维手册：[`docs/bigdata/runbook.md`](docs/bigdata/runbook.md)
+  - 单文件答辩 PPT：[`docs/bigdata/defense.html`](docs/bigdata/defense.html)（纯静态、可离线打开）
+  - 六份成员报告：[`docs/bigdata/members/`](docs/bigdata/members/)
+- **代码位置**：`bigdata/`（Producer、数仓、流处理、批处理/MLlib、FastAPI/ECharts）、`infra/`（Hadoop/Hive/Spark/Kafka/MySQL 配置与 systemd）。
+- **里程碑标签**：`bigdata-v1.2-showcase`（`master` 为展示分支）。
+
+> 大数据扩展不修改 TrendRadar 原生采集、报告与推送逻辑；原有功能说明见下方 README。
+
+<br>
+
 ## 📑 快速导航
 
 > 💡 **点击下方链接**可快速跳转到对应章节。部署推荐从「**快速开始**」入手，需要详细自定义请看「**配置详解**」
