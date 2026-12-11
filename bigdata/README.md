@@ -6,7 +6,7 @@
 TrendRadar → SQLite → Producer → Kafka → HDFS → Hive → Spark → MySQL → FastAPI + ECharts
 ```
 
-当前状态：**Phase 7 演示链路已完成**。全链路常驻：Kafka → ODS/DWD/DWS → 实时窗口/ADS/MLlib → FastAPI + ECharts（`:8000`）。实测结果与六名成员可引用数据见 `docs/bigdata/results.md`。
+当前状态：**Phase 7 演示链路已完成**。全链路常驻：Kafka → ODS/DWD/DWS → 实时窗口/ADS/MLlib → FastAPI + ECharts（`:8000`）。实测结果与六名成员可引用数据见 `docs/bigdata/results.md`；单文件答辩 PPT 见 `docs/bigdata/defense.html`。
 
 ## 目录
 
