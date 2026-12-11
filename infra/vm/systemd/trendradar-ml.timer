@@ -1,0 +1,10 @@
+[Unit]
+Description=Run TrendRadar ADS/MLlib every 6 hours
+
+[Timer]
+OnCalendar=*-*-* 03,09,15,21:45:00
+Persistent=true
+Unit=trendradar-ml.service
+
+[Install]
+WantedBy=timers.target

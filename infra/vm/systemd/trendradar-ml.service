@@ -1,0 +1,11 @@
+[Unit]
+Description=TrendRadar ADS reports and MLlib jobs
+After=network-online.target yarn-resourcemanager.service mysql.service
+Wants=network-online.target yarn-resourcemanager.service mysql.service
+
+[Service]
+Type=oneshot
+User=ubuntu
+Group=ubuntu
+ExecStart=/opt/trendradar/infra/scripts/run_ads.sh
+TimeoutStartSec=3600

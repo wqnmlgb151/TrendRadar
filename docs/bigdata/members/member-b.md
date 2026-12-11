@@ -1,49 +1,78 @@
 # 成员 B：分布式存储与运维
 
-## 负责范围
+## 摘要
 
-搭建并维护 HDFS + YARN + Kafka + Hive Metastore + MySQL 的单机伪分布式环境。
+在一台 Ubuntu 24.04（8 vCPU / 约 20 GB 内存 / 200 GB 单盘）上部署伪分布式大数据底座：HDFS（NameNode + 2 DataNode）、YARN、Hive Metastore、Kafka KRaft、MySQL 8，并用 systemd 管理常驻服务。重点讨论容量规划、副本与故障边界、YARN 资源上限和批量/流任务并存时的调度问题。
 
-- VM 初始化、JDK / Hadoop / Hive / Spark / Kafka / MySQL 安装。
-- HDFS 目录、副本、YARN 资源、Kafka 持久化配置。
-- systemd 服务、健康检查、备份与故障恢复。
-- 容量规划与资源档位。
+## 1. 部署拓扑
 
-## 代码与配置位置
-
-| 文件 | 作用 |
+| 组件 | 配置 |
 |------|------|
-| `infra/vm/bootstrap.sh` | 一键安装与配置 |
-| `infra/vm/conf/` | core-site / hdfs-site / yarn-site / mapred-site / hive-site 模板 |
-| `infra/vm/systemd/` | 服务单元 |
-| `infra/scripts/hdfs-init.sh` | 目录与权限初始化 |
-| `infra/scripts/kafka-init.sh` | Topic 初始化 |
-| `infra/scripts/healthcheck.sh` | 全链路健康检查 |
-| `infra/profiles/*.env` | 16G / 20G / 32G 档位 |
+| HDFS | NameNode `:9000`，2 个 DataNode，复制因子 2 |
+| YARN | RM `:8088`，1 个 NodeManager，12,288 MB / 6 vCore |
+| Hive | 3.1.3 Metastore `:9083`，MySQL 8 元数据库 |
+| Kafka | 3.7.2 KRaft，`:9092` / `:9093`，3 个 Topic × 2 分区 |
+| MySQL | 8.0.46，`metastore` + `trendradar_serving` |
+| 应用 | `/opt/trendradar`，FastAPI `:8000` |
 
-## 实验设计
+目录：`/opt/bigdata/{hadoop,hive,spark,kafka}`；数据落在 `/data/{hadoop,kafka-logs,checkpoints,logs}`。VM 只有一块 200 GB 盘，没有独立数据分区，MySQL 仍使用 `/var/lib/mysql`。
 
-| 实验 | 操作 | 指标 |
+## 2. 容量规划
+
+- 原始事件 5,598 条，Parquet 约 2.6 MB；
+- HDFS 复制因子 2，实际占用约 5.2 MB；
+- Kafka 保留 72 小时，当前数据量 < 10 MB；
+- 200 GB 盘对课程数据非常充裕，主要留给日志、checkpoint、Spark 临时文件和后续回放。
+
+**重要边界**：两个 DataNode 的目录位于同一块物理盘，只能演示“副本 + 进程故障”，不能防磁盘故障。生产建议 3 节点、复制因子 3。
+
+## 3. 服务与运维
+
+systemd 管理：
+
+- `hadoop-namenode`、`hadoop-datanode`、`hadoop-datanode2`
+- `yarn-resourcemanager`、`yarn-nodemanager`
+- `hive-metastore`、`kafka`、`mysql`
+- `trendradar-ingest`、`trendradar-realtime`、`trendradar-api`
+- `trendradar-batch.timer`（每小时 DWD/DWS）、`trendradar-ml.timer`（每 6 小时 ADS/ML）
+
+健康检查 `infra/scripts/healthcheck.sh` 覆盖 HDFS、YARN、Kafka、Hive Metastore、MySQL、Spark SQL，实测全部通过。
+
+## 4. 实测中的两个运维问题
+
+### 4.1 YARN AM 上限阻塞批量作业
+
+两个常驻流任务各占一个 ApplicationMaster；默认 `yarn.scheduler.capacity.maximum-am-resource-percent=0.1`，第三个批量作业一直 `ACCEPTED`。
+
+处理：把该值调到 `0.5`（12 GB 队列允许约 6 GB / 3 个 AM），重启 ResourceManager；流任务会短暂丢失 YARN 应用，restart 后从 checkpoint 恢复。批量作业随后成功拿到 AM。
+
+### 4.2 批量与流任务资源竞争
+
+批量脚本改为 `spark.executor.memory=2g`、`spark.executor.cores=1`，降低与两个 3g/2core 流任务争抢的概率；如果仍排队，演示前可临时停流任务。
+
+## 5. 故障与备份设计（计划/部分验证）
+
+| 实验 | 预期 | 状态 |
 |------|------|------|
-| 容量规划 | 按事件量、复制因子、保留期估算 | 原始/副本/峰值占用 |
-| 副本容错 | 停一个 DataNode | 读可用性、副本补齐时间 |
-| NameNode 恢复 | 重启 NameNode | 启动耗时、元数据完整性 |
-| YARN 资源 | 调整 NM 内存/vcore | 任务排队时间、失败率 |
-| Kafka 持久化 | 重启 Broker | 消息不丢、消费位点 |
-| 备份恢复 | distcp + mysqldump | 恢复耗时、校验结果 |
+| 停一个 DataNode | 复制因子 2，数据仍可读；重启后补齐 | 待做 |
+| 停 Kafka | 消费暂停，重启后按 checkpoint 继续 | 待做 |
+| 重启流任务 | 从 HDFS checkpoint 恢复，不重复累计 | 已验证（RM 重启后恢复） |
+| HDFS 元数据备份 | `saveNamespace` + 备份 `/data/hadoop/name` | 待做 |
+| 业务数据备份 | `distcp` / `mysqldump` | 待做 |
 
-## 报告结构
+## 6. 局限与改进
 
-1. 背景：为什么选 HDFS + YARN，而不是对象存储。
-2. 部署：单机拓扑、目录、服务与端口。
-3. 容量规划：公式、参数、结论。
-4. 容错：副本、故障注入、恢复步骤。
-5. 运维：监控、备份、常见故障。
-6. 局限：单机同磁盘不防磁盘故障，生产建议 3 节点。
+- 单机伪分布式没有真正的高可用；NameNode/RM 都是单点；
+- 同一物理盘上的双副本不具备磁盘容错；
+- 20 GB 内存下，两个流任务 + 批量 + MySQL/Hive 已经接近上限；
+- 后续可扩为 3 节点、复制因子 3，并按队列隔离流/批资源。
 
-## 验收
+## 7. 复现
 
-- [ ] `healthcheck.sh` 全绿。
-- [ ] VM 重启后服务自动拉起。
-- [ ] 停一个 DataNode 后数据仍可读，重启后副本恢复。
-- [ ] 备份文件可恢复到空目录。
+```bash
+bash infra/scripts/healthcheck.sh
+systemctl status hadoop-namenode hadoop-datanode hadoop-datanode2
+systemctl status yarn-resourcemanager yarn-nodemanager
+systemctl status kafka hive-metastore mysql
+systemctl list-timers --all | grep trendradar
+```

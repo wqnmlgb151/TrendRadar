@@ -89,7 +89,11 @@ beeline -u jdbc:hive2://localhost:10000 -e "show databases;"
 # API / 大屏
 systemctl status trendradar-api
 curl -s http://localhost:8000/api/health
+curl -s 'http://localhost:8000/api/realtime/news?limit=5'
+curl -s http://localhost:8000/api/realtime/platforms
 ```
+
+<small>新闻流接口支持 `platform` / `sentiment` / `keyword` / `minutes` / `limit`；平台接口按“各平台最近窗口”聚合，避免离线观测数被当成热度。</small>
 
 ## 5.1 已实测（2026-12-11）
 
@@ -105,7 +109,9 @@ curl -s http://localhost:8000/api/health
 | 健康检查 | `infra/scripts/healthcheck.sh` 全部 OK |
 | 大屏 API | `:8000`，health 返回 152850 / 2830 / 11 / 9；浏览器渲染正常 |
 
-服务单元：`hadoop-namenode`、`hadoop-datanode`、`hadoop-datanode2`、`yarn-resourcemanager`、`yarn-nodemanager`、`hive-metastore`、`kafka`、`mysql`、`trendradar-ingest`、`trendradar-realtime`、`trendradar-api`。
+服务单元：`hadoop-namenode`、`hadoop-datanode`、`hadoop-datanode2`、`yarn-resourcemanager`、`yarn-nodemanager`、`hive-metastore`、`kafka`、`mysql`、`trendradar-ingest`、`trendradar-realtime`、`trendradar-api`、`trendradar-batch.timer`、`trendradar-ml.timer`。
+
+实时新闻流写入 `rt_news_feed`，由 `realtime_analytics.py` 的第三个 query 维护；大屏标题链接跳转原文。
 
 端到端结果、六名成员可引用数据见 `docs/bigdata/results.md`。
 
@@ -129,6 +135,7 @@ curl -s http://localhost:8000/api/health
 - MySQL：`mysqldump` 备份 metastore 与 serving 库。
 - 单机双 DataNode 可演示：停一个 DataNode，复制因子 2 仍可读；重启后自动补齐副本。
 - 真实生产建议 3 节点、复制因子 3；单机实验的结论要写明“同一物理磁盘，不防磁盘故障”。
+- YARN AM 上限：默认 `maximum-am-resource-percent=0.1` 时第三个应用会一直 `ACCEPTED`；已调为 `0.5` 并写入 `infra/vm/conf/capacity-scheduler.xml`。批量作业使用 2g/1core，仍建议与流任务错峰。
 
 ## 8. 阶段状态
 
@@ -141,4 +148,4 @@ curl -s http://localhost:8000/api/health
 | 4 | 实时窗口分析 | 已完成（一次性 + 常驻 systemd） |
 | 5 | 批处理与 MLlib | 已完成（2026-12-11） |
 | 6 | FastAPI + ECharts | 已完成（API/大屏常驻 systemd） |
-| 7 | 联调与报告 | 演示链路已完成（2026-12-11），报告素材进行中 |
+| 7 | 联调与报告 | 展示化完成（2026-12-11）：新闻流、批量定时、六份报告草稿、PPT |

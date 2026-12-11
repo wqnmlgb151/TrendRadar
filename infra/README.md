@@ -43,7 +43,8 @@ Phase 2 已完成并在 VM（Ubuntu 24.04.5，8 vCPU / 20 GB / 200 GB）上跑�
 - Spark 3.5.3：Spark SQL 读 Hive，PySpark on YARN 通过
 - Kafka 3.7.2：KRaft，3 个 Topic
 - TrendRadar：`/opt/trendradar`，Producer 已向 Kafka 写入 5598 条事件
-- 常驻服务：`trendradar-ingest`（Kafka→ODS）、`trendradar-realtime`（实时窗口）、`trendradar-api`（FastAPI/ECharts，`:8000`）
+- 常驻服务：`trendradar-ingest`（Kafka→ODS）、`trendradar-realtime`（实时窗口 + 新闻流）、`trendradar-api`（FastAPI/ECharts，`:8000`）
+- 定时任务：`trendradar-batch.timer`（每小时 DWD/DWS）、`trendradar-ml.timer`（每 6 小时 ADS/MLlib）
 
 配置模板在 `vm/conf/`，systemd 单元在 `vm/systemd/`，初始化与健康检查在 `scripts/`。
 `bootstrap.sh` 尚未单独脚本化（本次按模板手工部署），后续可把步骤沉淀为一键脚本。

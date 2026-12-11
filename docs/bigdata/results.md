@@ -28,6 +28,8 @@
 | `trendradar.dws_sentiment_hourly` | 541 | 平台 × 情感 × 小时 |
 
 平台事件量：百度/抖音/微博/今日头条/bilibili 各 660，知乎/澎湃各 440。
+> 660 是“抓取观测条数”（22 轮 × 30 条），不是热度；独立新闻数为 633–640。大屏已改为“各平台最近窗口事件数”，ADS 平台表仍保留离线口径。
+
 关键词 Top：美国 247、中国 240、为什么 118、男子 104、企业 103。
 
 ### ADS 与 MLlib
@@ -50,8 +52,12 @@ LDA 主题示例：中国/为什么/ai、特朗普/美国/商业、男子/停火
 | 初始一次性处理 | 5598 条事件，热词 152850 行、情感 2830 行、110 个窗口 |
 | 窗口 | 5 分钟窗口、1 分钟滑动、10 分钟水位线 |
 | 连续服务 | `trendradar-ingest`、`trendradar-realtime` 常驻 systemd |
+| 实时新闻流 | `rt_news_feed` 5,628 条（5,598 历史 + 30 实时），标题可点击原文 |
 | 实时实测 | 2026-12-11 16:54 抓取 30 条微博 → ODS `dt=2026-12-11/hr=16` → 实时窗口 `16:59`，MySQL 行数继续增长 |
-| API | `:8000`，health 返回 152850 / 2830 / 11 / 9（初始） |
+| 平台图 | 各平台最近窗口事件数：30/30/30/30/30/30/20/20/13/12/10，不再出现五个 660 |
+| 批量调度 | `trendradar-batch.timer` 每小时 DWD/DWS；`trendradar-ml.timer` 每 6 小时 ADS/ML |
+| 批量实测 | 手动触发 `trendradar-batch.service`，2026-12-11 数据：DWS 平台 1 / 关键词 105 / 情感 2 |
+| API | `:8000`，health 返回热词/情感/新闻流/平台/主题行数；新闻流与平台接口已联调 |
 
 ## 3. 演示入口
 
@@ -67,6 +73,8 @@ systemctl status trendradar-ingest trendradar-realtime trendradar-api
 
 # 关键接口
 curl http://192.168.147.154:8000/api/health
+curl 'http://192.168.147.154:8000/api/realtime/news?limit=10'
+curl 'http://192.168.147.154:8000/api/realtime/platforms'
 curl http://192.168.147.154:8000/api/realtime/hotwords?limit=10
 curl http://192.168.147.154:8000/api/offline/topics
 ```
@@ -106,12 +114,14 @@ bash infra/scripts/run_api.sh
 | C 数仓 | ODS/DWD/DWS 行数与分区；DWD 去重；`dt+method` 分区修正 |
 | D 流处理 | 5 分钟窗口/1 分钟滑动/10 分钟水位线；152850 热词行、2830 情感行；实时 16:59 窗口 |
 | E 批处理/ML | 平台/关键词/情感 ADS；KMeans k=4 轮廓系数 0.3787；LDA k=5 log_perplexity 7.4422 |
-| F 可视化 | FastAPI 7 个接口；ECharts 大屏；10 秒轮询；浏览器截图 |
+| F 可视化 | FastAPI 9 个接口（含新闻流/平台实时）；ECharts 大屏；新闻流可点击原文；10 秒轮询 |
 
 ## 6. 已知问题与后续
 
 - KMeans 严重不均衡（一个簇 5550/5598）：特征/权重需调整，报告中应作为实验结论。
 - 关键词含“为什么”等噪声：需补充停用词并重算 DWS/ADS。
 - 单盘双 DataNode 只能演示副本与进程故障，不防磁盘故障。
-- 两个常驻 Spark 流任务占用 YARN 资源；批量作业可能排队，演示批量前可先停实时服务。
+- 两个常驻 Spark 流任务占用 YARN 资源；已把 AM 上限调到 0.5，批量作业用 2g/1core，仍建议演示批量前临时停流任务。
 - 实时与 ODS 是 at-least-once：靠 `event_id` 去重和窗口主键 upsert 保证最终一致。
+- 新闻流默认返回最近 36 条，没有服务端分页；后续可加游标/筛选组合索引。
+- 原生 TrendRadar 的 AI Key 与通知渠道为空，推送未启用；HTML 报告可生成，但尚未做完整原生流程验收。

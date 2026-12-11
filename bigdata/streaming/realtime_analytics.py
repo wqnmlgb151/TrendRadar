@@ -1,8 +1,9 @@
 # coding=utf-8
-"""5 分钟滑动窗口实时热词与情感统计。
+"""5 分钟滑动窗口实时热词/情感统计 + 单条新闻流。
 
 事件时间窗口：5 分钟窗口、1 分钟滑动、10 分钟水位线。
-结果通过 MySQL upsert 写入 `rt_hotword_window` / `rt_sentiment_window`。
+聚合结果写入 `rt_hotword_window` / `rt_sentiment_window`；
+单条事件写入 `rt_news_feed`，供大屏点击跳转原文。
 
 用法（VM）:
     bash infra/scripts/run_realtime.sh --once
@@ -22,6 +23,7 @@ from bigdata.streaming.mysql_sink import upsert_dataframe
 
 HOT_TABLE = "rt_hotword_window"
 SENTIMENT_TABLE = "rt_sentiment_window"
+NEWS_TABLE = "rt_news_feed"
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -39,6 +41,10 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--sentiment-checkpoint",
         default="hdfs://localhost:9000/checkpoints/streaming/realtime_sentiment",
+    )
+    parser.add_argument(
+        "--news-checkpoint",
+        default="hdfs://localhost:9000/checkpoints/streaming/realtime_news",
     )
     parser.add_argument("--once", action="store_true")
     return parser
@@ -68,12 +74,22 @@ def main(argv: Optional[List[str]] = None) -> int:
     events = (
         raw.select(from_json(col("value").cast("string"), EVENT_SCHEMA).alias("e"))
         .select(
+            col("e.event_id").alias("event_id"),
             to_timestamp(col("e.event_time")).alias("event_time"),
+            col("e.crawl_date").alias("crawl_date"),
+            col("e.crawl_time").alias("crawl_time"),
             col("e.platform_id").alias("platform_id"),
+            col("e.platform_name").alias("platform_name"),
+            col("e.title").alias("title"),
+            col("e.url").alias("url"),
+            col("e.mobile_url").alias("mobile_url"),
+            col("e.rank").alias("rank"),
             col("e.sentiment.label").alias("sentiment_label"),
+            col("e.sentiment.score").alias("sentiment_score"),
             col("e.tokens").alias("tokens"),
+            to_timestamp(col("e.ingest_ts")).alias("ingest_ts"),
         )
-        .filter(col("event_time").isNotNull())
+        .filter(col("event_time").isNotNull() & col("event_id").isNotNull())
         .withWatermark("event_time", args.watermark)
     )
 
@@ -126,6 +142,58 @@ def main(argv: Optional[List[str]] = None) -> int:
         )
         print(f"[RT-SENT] batch={batch_id} rows={written}")
 
+    def news_batch(batch_df, batch_id: int) -> None:
+        out = batch_df.select(
+            "event_id",
+            "event_time",
+            "crawl_date",
+            "crawl_time",
+            "platform_id",
+            "platform_name",
+            "title",
+            "url",
+            "mobile_url",
+            col("rank").alias("news_rank"),
+            "sentiment_label",
+            "sentiment_score",
+            "ingest_ts",
+        ).dropDuplicates(["event_id"])
+        written = upsert_dataframe(
+            out,
+            NEWS_TABLE,
+            [
+                "event_id",
+                "event_time",
+                "crawl_date",
+                "crawl_time",
+                "platform_id",
+                "platform_name",
+                "title",
+                "url",
+                "mobile_url",
+                "news_rank",
+                "sentiment_label",
+                "sentiment_score",
+                "ingest_ts",
+            ],
+            [
+                "event_time",
+                "crawl_date",
+                "crawl_time",
+                "platform_id",
+                "platform_name",
+                "title",
+                "url",
+                "mobile_url",
+                "news_rank",
+                "sentiment_label",
+                "sentiment_score",
+                "ingest_ts",
+            ],
+            settings,
+        )
+        print(f"[RT-NEWS] batch={batch_id} rows={written}")
+
     hot_writer = (
         hot_agg.writeStream.foreachBatch(hot_batch)
         .outputMode("update")
@@ -136,17 +204,25 @@ def main(argv: Optional[List[str]] = None) -> int:
         .outputMode("update")
         .option("checkpointLocation", args.sentiment_checkpoint)
     )
+    news_writer = (
+        events.writeStream.foreachBatch(news_batch)
+        .outputMode("append")
+        .option("checkpointLocation", args.news_checkpoint)
+    )
 
     if args.once:
         hot_query = hot_writer.trigger(availableNow=True).start()
         sentiment_query = sentiment_writer.trigger(availableNow=True).start()
+        news_query = news_writer.trigger(availableNow=True).start()
     else:
         hot_query = hot_writer.trigger(processingTime=args.trigger).start()
         sentiment_query = sentiment_writer.trigger(processingTime=args.trigger).start()
+        news_query = news_writer.trigger(processingTime=args.trigger).start()
 
     try:
         hot_query.awaitTermination()
         sentiment_query.awaitTermination()
+        news_query.awaitTermination()
     finally:
         for query in spark.streams.active:
             query.stop()

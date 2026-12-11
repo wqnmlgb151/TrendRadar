@@ -1,0 +1,11 @@
+[Unit]
+Description=TrendRadar hourly DWD/DWS batch
+After=network-online.target yarn-resourcemanager.service kafka.service
+Wants=network-online.target yarn-resourcemanager.service
+
+[Service]
+Type=oneshot
+User=ubuntu
+Group=ubuntu
+ExecStart=/opt/trendradar/infra/scripts/run_batch.sh
+TimeoutStartSec=1800

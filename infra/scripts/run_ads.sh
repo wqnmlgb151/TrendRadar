@@ -18,9 +18,9 @@ export PYSPARK_DRIVER_PYTHON=/opt/trendradar/.venv/bin/python
 
 DT=${1:-$(date +%F)}
 
-spark-submit --master yarn --deploy-mode client \
+spark-submit --master yarn --deploy-mode client --conf spark.executor.memory=2g --conf spark.executor.cores=1 \
   bigdata/batch/report_sql.py --dt "$DT"
-spark-submit --master yarn --deploy-mode client \
+spark-submit --master yarn --deploy-mode client --conf spark.executor.memory=2g --conf spark.executor.cores=1 \
   bigdata/batch/ml_kmeans.py --dt "$DT"
-spark-submit --master yarn --deploy-mode client \
+spark-submit --master yarn --deploy-mode client --conf spark.executor.memory=2g --conf spark.executor.cores=1 \
   bigdata/batch/ml_lda.py --dt "$DT"

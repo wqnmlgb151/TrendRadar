@@ -17,5 +17,6 @@ export PYSPARK_PYTHON=/opt/trendradar/.venv/bin/python
 export PYSPARK_DRIVER_PYTHON=/opt/trendradar/.venv/bin/python
 
 exec spark-submit --master yarn --deploy-mode client \
+  --conf spark.executor.memory=2g \
   --conf spark.pyspark.python=/opt/trendradar/.venv/bin/python \
   bigdata/streaming/realtime_analytics.py "$@"

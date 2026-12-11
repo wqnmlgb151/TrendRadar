@@ -13,4 +13,5 @@ if [ ${#args[@]} -eq 0 ]; then
 fi
 
 exec spark-submit --master yarn --deploy-mode client \
+  --conf spark.executor.memory=2g \
   bigdata/warehouse/ingest_ods.py "${args[@]}"

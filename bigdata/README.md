@@ -6,7 +6,7 @@
 TrendRadar → SQLite → Producer → Kafka → HDFS → Hive → Spark → MySQL → FastAPI + ECharts
 ```
 
-当前状态：**Phase 7 演示链路已完成**。全链路常驻：Kafka → ODS/DWD/DWS → 实时窗口/ADS/MLlib → FastAPI + ECharts（`:8000`）。实测结果与六名成员可引用数据见 `docs/bigdata/results.md`；单文件答辩 PPT 见 `docs/bigdata/defense.html`。
+当前状态：**Phase 7 展示化完成**。全链路常驻：Kafka → ODS/DWD/DWS → 实时窗口/新闻流/ADS/MLlib → FastAPI + ECharts（`:8000`）。实测结果与六名成员可引用数据见 `docs/bigdata/results.md`；单文件答辩 PPT 见 `docs/bigdata/defense.html`。DWD/DWS 每小时、ADS/ML 每 6 小时由 systemd timer 触发。
 
 ## 目录
 
@@ -45,7 +45,7 @@ uv run python -m bigdata.tools.replay --db output/news/2025-12-27.db --rate 30 -
 bash infra/scripts/run_ods.sh --once          # Kafka → ODS
 bash infra/scripts/run_batch.sh 2025-12-27    # ODS → DWD → DWS
 
-# VM 实时窗口（Phase 4）
+# VM 实时窗口 + 新闻流（Phase 4）
 bash infra/scripts/run_realtime.sh --once     # 处理当前数据后退出
 bash infra/scripts/run_realtime.sh            # 持续运行
 
@@ -54,6 +54,7 @@ bash infra/scripts/run_ads.sh 2025-12-27
 
 # VM API + 大屏（Phase 6）
 bash infra/scripts/run_api.sh     # http://<VM_IP>:8000/
+curl 'http://<VM_IP>:8000/api/realtime/news?limit=10'
 ```
 
 ## 配置方式

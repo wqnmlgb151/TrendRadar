@@ -50,6 +50,10 @@ uv run python -m bigdata.ingest.producer --db output/news/2025-12-27.db --sink d
 
 # 历史回放（演示实时窗口）
 uv run python -m bigdata.tools.replay --db output/news/2025-12-27.db --rate 30 --sink file
+
+# VM 常驻服务 / 定时任务
+systemctl status trendradar-ingest trendradar-realtime trendradar-api
+systemctl list-timers --all | grep trendradar
 ```
 
 资源档位在 `infra/profiles/`；VM 规格、端口与阶段状态见 `docs/bigdata/runbook.md`。
@@ -162,7 +166,7 @@ load_config() → AppContext → Scheduler.resolve()
 - **模块分工**：`ingest/`（A 采集接入）、`warehouse/`（C 数仓）、`streaming/`（D 实时）、`batch/`（E 批处理与 MLlib）、`serving/`（F API/大屏）、`tools/`（回放、体检）。
 - **报告提纲**：`docs/bigdata/members/member-{a..f}.md`；架构与数据流见 `docs/bigdata/architecture.md`。
 - **依赖边界**：`bigdata.common` 与 `bigdata.tools.doctor` 必须能在未安装 Spark/Kafka 依赖时导入；重依赖在 Phase 1 以可选依赖组引入。
-- **当前阶段**：Phase 0～7 演示链路已完成。VM 上全链路常驻：HDFS/YARN/Hive/Kafka/MySQL + `trendradar-ingest`/`trendradar-realtime`/`trendradar-api`；5598 条事件完成 ODS/DWD/DWS、实时窗口、ADS + KMeans/LDA，大屏在 `:8000`；真实抓取 30 条微博已验证实时更新。剩余：六份报告素材整理（`docs/bigdata/results.md` 已汇总）。
+- **当前阶段**：Phase 0～7 展示化完成。VM 上全链路常驻：HDFS/YARN/Hive/Kafka/MySQL + `trendradar-ingest`/`trendradar-realtime`/`trendradar-api`，DWD/DWS 每小时、ADS/ML 每 6 小时由 systemd timer 触发；实时新闻流 `rt_news_feed` 5,628 条，标题可跳原文；大屏在 `:8000`。六份成员报告草稿与单文件 PPT 已更新，`master` 为展示分支（tag `bigdata-v1.2-showcase`）。
 
 ## 关键约定
 

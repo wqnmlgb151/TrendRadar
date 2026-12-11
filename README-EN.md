@@ -55,6 +55,36 @@ Deploy in <strong>30 seconds</strong> — Say goodbye to endless scrolling, only
 
 <br>
 
+---
+
+## 🎓 Big Data Course Project: Hot-Opinion Analytics Platform
+
+This repository is also used as a **big data course project showcase**. It keeps TrendRadar's application layer (multi-source collection, reports, notifications) and adds a batch + streaming pipeline:
+
+```text
+TrendRadar → Producer → Kafka → HDFS / Hive (ODS/DWD/DWS)
+                              ├─ Spark Structured Streaming → MySQL realtime tables
+                              └─ Spark SQL / MLlib → ADS → MySQL
+                                                        ↓
+                                              FastAPI + ECharts dashboard
+```
+
+- **Six roles**: A ingestion, B storage/ops, C warehouse layers, D streaming, E batch/MLlib, F visualization/integration.
+- **Measured results**: 5,598 real hot-list events; ODS/DWD 5,598; DWS platform 230 / keyword 29,427 / sentiment 541; realtime hotword 150k+ rows; ADS platform 11 / keyword 50 / sentiment 63; KMeans k=4 and LDA k=5.
+- **Realtime news feed**: clickable titles jump to the original articles; the dashboard refreshes every 10 seconds.
+- **Docs**:
+  - Architecture: [`docs/bigdata/architecture.md`](docs/bigdata/architecture.md)
+  - Results & reproduction: [`docs/bigdata/results.md`](docs/bigdata/results.md)
+  - Runbook: [`docs/bigdata/runbook.md`](docs/bigdata/runbook.md)
+  - Single-file defense slides: [`docs/bigdata/defense.html`](docs/bigdata/defense.html)
+  - Six member reports: [`docs/bigdata/members/`](docs/bigdata/members/)
+- **Code**: `bigdata/` (producer, warehouse, streaming, batch/MLlib, FastAPI/ECharts) and `infra/` (Hadoop/Hive/Spark/Kafka/MySQL configs and systemd).
+- **Milestone tag**: `bigdata-v1.2-showcase` (`master` is the showcase branch).
+
+> The extension does not modify TrendRadar's original collection, reporting, or notification logic.
+
+<br>
+
 ## 📑 Quick Navigation
 
 > 💡 **Click the links below** to jump to the corresponding section. Start with "**Quick Start**" for deployment, see "**Configuration Guide**" for detailed customization

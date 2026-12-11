@@ -32,6 +32,19 @@ function escapeHtml(value) {
     .replaceAll('"', "&quot;");
 }
 
+function safeUrl(value) {
+  try {
+    const url = new URL(String(value || ""));
+    return ["http:", "https:"].includes(url.protocol) ? url.href : "#";
+  } catch {
+    return "#";
+  }
+}
+
+function formatEventTime(value) {
+  return String(value || "").replace("T", " ").slice(5, 16);
+}
+
 function setStatus(ok, text) {
   const dot = document.getElementById("status-dot");
   dot.className = `dot ${ok ? "ok" : "error"}`;
@@ -120,6 +133,50 @@ function renderSentiment(items) {
     },
     true,
   );
+}
+
+function populatePlatformFilter(items) {
+  const select = document.getElementById("newsPlatform");
+  const current = select.value;
+  const seen = new Set();
+  const options = ['<option value="">全部平台</option>'];
+  items.forEach((item) => {
+    const id = String(item.platform_id || "");
+    if (!id || seen.has(id)) return;
+    seen.add(id);
+    const name = item.platform_name || id;
+    options.push(`<option value="${escapeHtml(id)}">${escapeHtml(name)}</option>`);
+  });
+  select.innerHTML = options.join("");
+  if (seen.has(current)) select.value = current;
+}
+
+function renderNews(items) {
+  const container = document.getElementById("newsList");
+  if (!items.length) {
+    container.innerHTML = '<div class="news-empty">当前筛选下没有新闻，等待新事件或调整筛选。</div>';
+    return;
+  }
+  container.innerHTML = items
+    .map((item) => {
+      const url = safeUrl(item.url || item.mobile_url);
+      const title = escapeHtml(item.title);
+      const platform = escapeHtml(item.platform_name || item.platform_id);
+      const sentiment = escapeHtml(item.sentiment_label || "neutral");
+      const rank = Number(item.news_rank ?? item.rank ?? 0);
+      const time = formatEventTime(item.event_time);
+      return `
+        <article class="news-item">
+          <div class="news-meta">
+            <span class="tag">${platform}</span>
+            <span>${escapeHtml(time)}</span>
+            <span class="rank">#${rank}</span>
+            <span class="sentiment ${sentiment}">${sentiment}</span>
+          </div>
+          <a class="news-title" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${title}</a>
+        </article>`;
+    })
+    .join("");
 }
 
 function renderPlatforms(items) {
@@ -240,17 +297,39 @@ function renderTopics(items) {
     .join("");
 }
 
+async function fetchNews() {
+  const platform = document.getElementById("newsPlatform").value;
+  const sentiment = document.getElementById("newsSentiment").value;
+  const keyword = document.getElementById("newsKeyword").value.trim();
+  const params = new URLSearchParams({ limit: "36" });
+  if (platform) params.set("platform", platform);
+  if (sentiment) params.set("sentiment", sentiment);
+  if (keyword) params.set("keyword", keyword);
+  return getJSON(`/api/realtime/news?${params.toString()}`);
+}
+
+async function refreshNewsOnly() {
+  try {
+    const news = await fetchNews();
+    renderNews(news.items || []);
+    setStatus(true, "实时数据正常");
+  } catch (error) {
+    setStatus(false, `新闻流异常：${error.message}`);
+  }
+}
+
 async function refresh() {
   try {
-    const [health, hotwords, sentiment, platforms, keywords, trend, topics] =
+    const [health, hotwords, sentiment, platforms, keywords, trend, topics, news] =
       await Promise.all([
         getJSON("/api/health"),
         getJSON("/api/realtime/hotwords?limit=20"),
         getJSON("/api/realtime/sentiment"),
-        getJSON("/api/offline/platform-activity"),
+        getJSON("/api/realtime/platforms"),
         getJSON("/api/offline/keywords?limit=20"),
         getJSON("/api/offline/sentiment-trend"),
         getJSON("/api/offline/topics"),
+        fetchNews(),
       ]);
 
     const db = health.db || {};
@@ -260,6 +339,9 @@ async function refresh() {
     document.getElementById("kpi-sent").textContent = Number(
       db.sentiment_rows || 0,
     ).toLocaleString();
+    document.getElementById("kpi-news").textContent = Number(
+      db.news_rows || 0,
+    ).toLocaleString();
     document.getElementById("kpi-platform").textContent = Number(
       db.platform_rows || 0,
     ).toLocaleString();
@@ -267,9 +349,11 @@ async function refresh() {
       db.topic_rows || 0,
     ).toLocaleString();
 
+    populatePlatformFilter(platforms.items || []);
     renderHotwords(hotwords.items || []);
     renderSentiment(sentiment.items || []);
     renderPlatforms(platforms.items || []);
+    renderNews(news.items || []);
     renderKeywords(keywords.items || []);
     renderTrend(trend.items || []);
     renderTopics(topics.items || []);
@@ -283,6 +367,16 @@ async function refresh() {
     setStatus(false, `接口异常：${error.message}`);
   }
 }
+
+["newsPlatform", "newsSentiment"].forEach((id) => {
+  document.getElementById(id).addEventListener("change", refreshNewsOnly);
+});
+document.getElementById("newsKeyword").addEventListener("keydown", (event) => {
+  if (event.key === "Enter") {
+    event.preventDefault();
+    refreshNewsOnly();
+  }
+});
 
 window.addEventListener("resize", () => {
   Object.values(charts).forEach((instance) => instance.resize());

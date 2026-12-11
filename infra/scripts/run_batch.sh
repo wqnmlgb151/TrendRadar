@@ -7,7 +7,7 @@ cd /opt/trendradar
 export PYTHONPATH=/opt/trendradar${PYTHONPATH:+:$PYTHONPATH}
 DT=${1:-$(date +%F)}
 
-spark-submit --master yarn --deploy-mode client \
+spark-submit --master yarn --deploy-mode client --conf spark.executor.memory=2g --conf spark.executor.cores=1 \
   bigdata/warehouse/build_dwd.py --dt "$DT"
-spark-submit --master yarn --deploy-mode client \
+spark-submit --master yarn --deploy-mode client --conf spark.executor.memory=2g --conf spark.executor.cores=1 \
   bigdata/warehouse/build_dws.py --dt "$DT"

@@ -31,6 +31,10 @@
           <strong id="kpi-sent">-</strong>
         </div>
         <div class="kpi">
+          <span>新闻流行</span>
+          <strong id="kpi-news">-</strong>
+        </div>
+        <div class="kpi">
           <span>平台报表行</span>
           <strong id="kpi-platform">-</strong>
         </div>
@@ -38,6 +42,23 @@
           <span>主题聚类行</span>
           <strong id="kpi-topic">-</strong>
         </div>
+      </section>
+
+      <section class="card news-card">
+        <div class="news-head">
+          <h2>实时新闻流</h2>
+          <div class="filters">
+            <select id="newsPlatform"><option value="">全部平台</option></select>
+            <select id="newsSentiment">
+              <option value="">全部情感</option>
+              <option value="positive">positive</option>
+              <option value="neutral">neutral</option>
+              <option value="negative">negative</option>
+            </select>
+            <input id="newsKeyword" type="search" placeholder="搜索标题，回车过滤" />
+          </div>
+        </div>
+        <div id="newsList" class="news-list"></div>
       </section>
 
       <section class="grid">
@@ -52,7 +73,7 @@
         </article>
 
         <article class="card">
-          <h2>平台活跃度</h2>
+          <h2>各平台最近窗口事件数</h2>
           <div id="platformChart" class="chart"></div>
         </article>
 
