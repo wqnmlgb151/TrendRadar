@@ -88,7 +88,7 @@ trendradar/     # TrendRadar 原有应用层
 ## 版本
 
 - `master`：工程项目展示分支。
-- 里程碑标签：`bigdata-v0.1-scaffold` → `bigdata-v1.4.0`。
+- 里程碑标签：`bigdata-v0.1-scaffold` → `bigdata-v1.5.0`。
 
 ## 许可证与归属
 

@@ -45,6 +45,17 @@
         </div>
       </section>
 
+      <div class="stat-controls">
+        <span>统计窗口</span>
+        <select id="windowSelect">
+          <option value="5">5 分钟</option>
+          <option value="15">15 分钟</option>
+          <option value="30" selected>30 分钟</option>
+          <option value="60">60 分钟</option>
+        </select>
+        <span class="muted small">热词/关键词/平台/趋势共用</span>
+      </div>
+
       <section class="card news-card">
         <div class="news-head">
           <h2>实时新闻流</h2>
@@ -57,6 +68,7 @@
               <option value="negative">negative</option>
             </select>
             <input id="newsKeyword" type="search" placeholder="搜索标题，回车过滤" />
+            <span class="refresh-countdown">10s</span>
           </div>
         </div>
         <div id="newsList" class="news-list"></div>
@@ -64,27 +76,27 @@
 
       <section class="grid">
         <article class="card">
-          <h2>实时热词 Top 20</h2>
+          <div class="card-head"><h2 id="hotwordTitle">近 30 分钟热词 Top 20</h2><span class="refresh-countdown">10s</span></div>
           <div id="hotwordChart" class="chart"></div>
         </article>
 
         <article class="card">
-          <h2>关键词 Top 20</h2>
+          <div class="card-head"><h2 id="keywordTitle">近 30 分钟关键词 Top 20</h2><span class="refresh-countdown">10s</span></div>
           <div id="keywordChart" class="chart"></div>
         </article>
 
         <article class="card">
-          <h2>各平台最近窗口事件数</h2>
+          <div class="card-head"><h2 id="platformTitle">近 30 分钟平台事件数</h2><span class="refresh-countdown">10s</span></div>
           <div id="platformChart" class="chart"></div>
         </article>
 
         <article class="card wide">
-          <h2>情感趋势（按小时）</h2>
+          <div class="card-head"><h2 id="trendTitle">近 30 分钟情感趋势</h2><span class="refresh-countdown">10s</span></div>
           <div id="trendChart" class="chart"></div>
         </article>
 
         <article class="card wide">
-          <h2>主题聚类（KMeans / LDA）</h2>
+          <div class="card-head"><h2 id="topicTitle">离线主题聚类（KMeans / LDA）</h2><span class="refresh-countdown">10s</span></div>
           <div class="table-wrap">
             <table id="topicTable">
               <thead>

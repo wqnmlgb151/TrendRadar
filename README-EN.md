@@ -83,7 +83,7 @@ trendradar/     # TrendRadar application layer
 ## Versions
 
 - `master`: engineering showcase branch.
-- Milestone tags: `bigdata-v0.1-scaffold` → `bigdata-v1.4.0`.
+- Milestone tags: `bigdata-v0.1-scaffold` → `bigdata-v1.5.0`.
 
 ## License and Attribution
 

@@ -115,10 +115,10 @@ curl -s http://localhost:8000/api/realtime/platforms
 
 | 环节 | 频率 |
 |------|------|
-| 自动抓取（`trendradar-collect.timer`） | 每 10 分钟，抓当前热榜写 Kafka |
+| 自动抓取（`trendradar-collect.timer`） | 每 5 分钟，抓当前热榜写 Kafka |
 | Kafka → ODS | Structured Streaming，30 秒触发 |
 | 实时窗口 / 新闻流 | 30 秒触发；5 分钟窗口、1 分钟滑动、10 分钟水位线 |
-| 大屏 API | 10 秒轮询；右上角页面时钟 1 秒跳动 |
+| 大屏 API | 10 秒轮询；页面时钟与每图倒计时 1 秒跳动；统计窗口 5/15/30/60 分钟可切换 |
 | DWD / DWS | `trendradar-batch.timer` 每小时 :15 |
 | ADS + KMeans/LDA | `trendradar-ml.timer` 每 6 小时 :45 |
 
