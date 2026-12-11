@@ -105,7 +105,9 @@ curl -s http://localhost:8000/api/health
 | 健康检查 | `infra/scripts/healthcheck.sh` 全部 OK |
 | 大屏 API | `:8000`，health 返回 152850 / 2830 / 11 / 9；浏览器渲染正常 |
 
-服务单元：`hadoop-namenode`、`hadoop-datanode`、`hadoop-datanode2`、`yarn-resourcemanager`、`yarn-nodemanager`、`hive-metastore`、`kafka`、`mysql`、`trendradar-api`。
+服务单元：`hadoop-namenode`、`hadoop-datanode`、`hadoop-datanode2`、`yarn-resourcemanager`、`yarn-nodemanager`、`hive-metastore`、`kafka`、`mysql`、`trendradar-ingest`、`trendradar-realtime`、`trendradar-api`。
+
+端到端结果、六名成员可引用数据见 `docs/bigdata/results.md`。
 
 ## 6. 故障排查
 
@@ -136,7 +138,7 @@ curl -s http://localhost:8000/api/health
 | 1 | Producer / 情感 / 分词 / 回放 | 已完成（VM Kafka 端到端已验证） |
 | 2 | Hadoop / YARN / Kafka / Hive / MySQL 安装 | 已完成（2026-12-11） |
 | 3 | ODS / DWD / DWS | 已完成（2026-12-11） |
-| 4 | 实时窗口分析 | 已完成一次性验证（2026-12-11），常驻待补 |
+| 4 | 实时窗口分析 | 已完成（一次性 + 常驻 systemd） |
 | 5 | 批处理与 MLlib | 已完成（2026-12-11） |
-| 6 | FastAPI + ECharts | 已完成（2026-12-11），实时作业常驻待补 |
-| 7 | 联调与报告 | 待开始 |
+| 6 | FastAPI + ECharts | 已完成（API/大屏常驻 systemd） |
+| 7 | 联调与报告 | 演示链路已完成（2026-12-11），报告素材进行中 |
