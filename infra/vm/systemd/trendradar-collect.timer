@@ -1,0 +1,10 @@
+[Unit]
+Description=Run TrendRadar crawl every 10 minutes
+
+[Timer]
+OnCalendar=*:0/10
+Persistent=true
+Unit=trendradar-collect.service
+
+[Install]
+WantedBy=timers.target

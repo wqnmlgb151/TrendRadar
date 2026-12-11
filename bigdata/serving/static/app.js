@@ -97,44 +97,6 @@ function renderHotwords(items) {
   );
 }
 
-function renderSentiment(items) {
-  const instance = chart("sentimentChart");
-  if (!items.length) {
-    instance.setOption(emptyOption("暂无实时情感数据"), true);
-    return;
-  }
-  const platforms = [...new Set(items.map((item) => item.platform_id))];
-  const labels = ["positive", "neutral", "negative"];
-  const series = labels.map((label) => ({
-    name: label,
-    type: "bar",
-    stack: "total",
-    barWidth: "56%",
-    itemStyle: { color: SENTIMENT_COLORS[label] },
-    data: platforms.map((platform) =>
-      items
-        .filter((item) => item.platform_id === platform && item.sentiment_label === label)
-        .reduce((sum, item) => sum + Number(item.event_count), 0),
-    ),
-  }));
-  instance.setOption(
-    {
-      tooltip: { trigger: "axis", axisPointer: { type: "shadow" } },
-      legend: { top: 0, textStyle: { color: "#94a3b8" } },
-      grid: { left: 40, right: 16, top: 34, bottom: 68 },
-      xAxis: {
-        type: "category",
-        data: platforms,
-        axisLabel: { ...AXIS_LABEL, rotate: 24, interval: 0 },
-        axisLine: AXIS_LINE,
-      },
-      yAxis: { type: "value", axisLabel: AXIS_LABEL, splitLine: SPLIT_LINE, axisLine: AXIS_LINE },
-      series,
-    },
-    true,
-  );
-}
-
 function populatePlatformFilter(items) {
   const select = document.getElementById("newsPlatform");
   const current = select.value;
@@ -320,11 +282,10 @@ async function refreshNewsOnly() {
 
 async function refresh() {
   try {
-    const [health, hotwords, sentiment, platforms, keywords, trend, topics, news] =
+    const [health, hotwords, platforms, keywords, trend, topics, news] =
       await Promise.all([
         getJSON("/api/health"),
         getJSON("/api/realtime/hotwords?limit=20"),
-        getJSON("/api/realtime/sentiment"),
         getJSON("/api/realtime/platforms"),
         getJSON("/api/offline/keywords?limit=20"),
         getJSON("/api/offline/sentiment-trend"),
@@ -351,7 +312,6 @@ async function refresh() {
 
     populatePlatformFilter(platforms.items || []);
     renderHotwords(hotwords.items || []);
-    renderSentiment(sentiment.items || []);
     renderPlatforms(platforms.items || []);
     renderNews(news.items || []);
     renderKeywords(keywords.items || []);
@@ -359,10 +319,6 @@ async function refresh() {
     renderTopics(topics.items || []);
 
     setStatus(true, "实时数据正常");
-    document.getElementById("last-update").textContent = new Date().toLocaleTimeString(
-      "zh-CN",
-      { hour12: false },
-    );
   } catch (error) {
     setStatus(false, `接口异常：${error.message}`);
   }
@@ -382,5 +338,14 @@ window.addEventListener("resize", () => {
   Object.values(charts).forEach((instance) => instance.resize());
 });
 
+function updateClock() {
+  const el = document.getElementById("last-update");
+  if (el) {
+    el.textContent = new Date().toLocaleTimeString("zh-CN", { hour12: false });
+  }
+}
+
+updateClock();
+setInterval(updateClock, 1000);
 refresh();
 setInterval(refresh, 10000);

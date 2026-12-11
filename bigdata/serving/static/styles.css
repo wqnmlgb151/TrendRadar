@@ -79,6 +79,13 @@ body {
   background: var(--yellow);
 }
 
+.refresh-hint {
+  color: var(--muted);
+  font-size: 11px;
+  border-left: 1px solid var(--line);
+  padding-left: 8px;
+}
+
 main {
   padding: 20px 32px 32px;
 }

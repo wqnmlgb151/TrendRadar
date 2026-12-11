@@ -111,6 +111,7 @@
 | DWD / DWS | C | 每小时批处理 | Hive |
 | 实时热词 / 情感 | D | 常驻流式，5 分钟窗口 | MySQL 实时表 |
 | 实时新闻流 | D | 常驻流式，单条事件 upsert | MySQL `rt_news_feed` |
+| 自动抓取 | A | `trendradar-collect.timer` 每 10 分钟 | Kafka |
 | DWD / DWS 批处理 | C | `trendradar-batch.timer` 每小时 | Hive DWD/DWS |
 | 离线报表 / 聚类 | E | `trendradar-ml.timer` 每 6 小时 | Hive ADS + MySQL 镜像 |
 | 大屏 / API | F | 常驻服务，10 秒轮询 | 浏览器（新闻标题可跳原文） |

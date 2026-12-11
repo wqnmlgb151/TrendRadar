@@ -8,8 +8,6 @@ Deploy in <strong>30 seconds</strong> — Say goodbye to endless scrolling, only
 
 <a href="https://trendradar.sandev.cc/en/" title="TrendRadar Official Website"><strong>🌐 Official Website</strong></a> · <a href="https://trendradar.sandev.cc/en/docs/quick-start/" title="TrendRadar Docs"><strong>📖 Documentation</strong></a> · <a href="https://trendradar.sandev.cc/en/docs/self-hosted-sources/" title="Self-hosted news sources with AI"><strong>AI Self-Hosted Sources</strong></a>
 
-<a href="https://trendshift.io/repositories/14726?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-14726" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/14726/monthly" alt="sansan0%2FTrendRadar | Trendshift" width="250" height="55"/></a>
-<a href="https://www.star-history.com/?type=date&repos=sansan0%2Ftrendradar" target="_blank" rel="noopener noreferrer"><picture><source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/badge?repo=sansan0/trendradar&theme=dark" /><img alt="Star History Rank" src="https://api.star-history.com/badge?repo=sansan0/trendradar" width="196" height="55" /></picture></a>
 
 [![GitHub Stars](https://img.shields.io/github/stars/sansan0/TrendRadar?style=flat-square&logo=github&color=yellow)](https://github.com/sansan0/TrendRadar/stargazers)
 [![GitHub Forks](https://img.shields.io/github/forks/sansan0/TrendRadar?style=flat-square&logo=github&color=blue)](https://github.com/sansan0/TrendRadar/network/members)
@@ -95,139 +93,9 @@ TrendRadar → Producer → Kafka → HDFS / Hive (ODS/DWD/DWS)
 |:---:|:---:|:---:|
 | [🚀 **Quick Start**](#-quick-start) | [AI Analysis](#-ai-analysis) | [⚙️ **Configuration Guide**](#configuration-guide) |
 | [Docker Deployment](#6-docker-deployment) / [Local Deploy](#local-deploy) | [MCP Clients](#-mcp-clients) | [📝 **Changelog**](#-changelog) |
-| [🎯 **Core Features**](#-core-features) | [💬 **Community**](#community) | [📚 **Related Projects**](#-related-projects) |
+| [🎯 **Core Features**](#-core-features) | [🎓 **Big Data Showcase**](docs/bigdata/results.md) | [🖥️ **Defense Slides**](docs/bigdata/defense.html) |
 
 </div>
-
-<br>
-
-- Thanks to **stargazers**, your stars and forks are the best support for open source 😍
-
-<details>
-<summary>👉 Click to view <strong>Acknowledgments</strong> (Angel Round Honor Roll 🔥73+🔥 supporters)</summary>
-
-### Acknowledgments to Early Supporters
-
-> 💡 **Special Note**:
->
-> 1. **About the List**: The table below records supporters from the early stage (Angel Round) of the project. Due to the manual nature of statistics in the early days, **there may be omissions or incomplete records. If anyone was missed, it was unintentional, and we ask for your kind understanding**.
-> 2. **Future Plan**: To focus limited energy back on code development and feature iteration, **this list will no longer be manually maintained as of today**.
->
-> Whether your name is on the list or not, your every bit of support is the cornerstone that allows TrendRadar to be where it is today. 🙏
-
-### Infrastructure Support
-
-Thanks to **GitHub** for providing free infrastructure, which is the biggest prerequisite for this project to run conveniently with **one-click fork**.
-
-### Data Support
-
-This project uses the API from [newsnow](https://github.com/ourongxing/newsnow) to fetch multi-platform data. Special thanks to the author for providing this service.
-
-After communication, the author indicated no concerns about server pressure, but this is based on their goodwill and trust. Please everyone:
-- **Visit the [newsnow project](https://github.com/ourongxing/newsnow) and give it a star**
-- When deploying with Docker, please control the frequency reasonably and avoid being overly greedy
-
-### Promotion Support
-
-> Thanks to the following platforms and individuals for recommendations (in chronological order)
-
-- [Appinn (小众软件)](https://mp.weixin.qq.com/s/fvutkJ_NPUelSW9OGK39aA) - Open source software recommendation platform
-- [LinuxDo Community](https://linux.do/) - Tech enthusiasts community
-- [Ruan Yifeng's Weekly](https://github.com/ruanyf/weekly) - Influential tech weekly in Chinese tech circle
-
-### Community Support
-
-> Thanks to **financial supporters**. Your generosity has transformed into snacks and drinks beside my keyboard, accompanying every iteration of this project
->
-> **Return of "One-Yuan Appreciation"**:
-> With the release of v5.0.0, the project enters a new phase. To support growing API costs and caffeine consumption, the "One-Yuan Appreciation" channel is now reopened. Every bit of your kindness translates into Tokens and motivation in the code world. 🚀 [Support Now](#-support-project)
-
-| Supporter | Amount (CNY) | Date | Note |
-| :-------: | :----------: | :--: | :--: |
-| D*5 | 1.8 * 3 | 2025.11.24 | |
-| *鬼 | 1 | 2025.11.17 | |
-| *超 | 10 | 2025.11.17 | |
-| R*w | 10 | 2025.11.17 | Great agent work! |
-| J*o | 1 | 2025.11.17 | Thanks for open source |
-| *晨 | 8.88 | 2025.11.16 | Nice project |
-| *海 | 1 | 2025.11.15 | |
-| *德 | 1.99 | 2025.11.15 | |
-| *疏 | 8.8 | 2025.11.14 | Great project |
-| M*e | 10 | 2025.11.14 | Open source is not easy |
-| **柯 | 1 | 2025.11.14 | |
-| *云 | 88 | 2025.11.13 | Good project |
-| *W | 6 | 2025.11.13 | |
-| *凯 | 1 | 2025.11.13 | |
-| 对*. | 1 | 2025.11.13 | Thanks for TrendRadar |
-| s*y | 1 | 2025.11.13 | |
-| **翔 | 10 | 2025.11.13 | Wish I found it earlier |
-| *韦 | 9.9 | 2025.11.13 | TrendRadar is awesome |
-| h*p | 5 | 2025.11.12 | Support Chinese open source |
-| c*r | 6 | 2025.11.12 | |
-| a*n | 5 | 2025.11.12 | |
-| 。*c | 1 | 2025.11.12 | Thanks for sharing |
-| ... | ... | ... | **(More 50+ supporters)** |
-
-</details>
-
-<br>
-
-## 🪄 Sponsors
-
-<p align="center">
-<a href="https://trendradar.sandev.cc/en/sponsors/">Interested in sponsoring? View sponsorship and partnership details</a>
-</p>
-
-<br>
-
-### 🤝 Attribution & Secondary Development
-
-If you utilize the core code or draw inspiration from the logic of this project, **it would be greatly appreciated** if you could acknowledge the source in your README or documentation and include a link to this repository.
-
-This contributes to the sustainable maintenance of the project and the growth of the community. Thank you for your respect and support! ❤️
-
-
-<a name="community"></a>
-
-### 💬 Community
-
-* **GitHub Issues**: Best for specific technical issues. Please provide complete information (screenshots, error logs, etc.) to help locate the problem quickly.
-* **WeChat Official Account**: It is recommended to leave comments under relevant articles. If you need to ask questions in the background, **liking/recommending** the article first is the best "icebreaker," and I can feel your appreciation (´▽`ʃ♡ƪ).
-
-> **Friendly Reminder**:
-> This project is for open-source sharing, not a commercial product. Treat the author as a friend, not customer service, for better communication efficiency!
-
-<div align="center">
-
-| Follow on WeChat | QQ Group |
-| :---: | :---: |
-| <img src="_image/weixin.png" width="500" title="Silicon-based Tea Room"/> | <img src="_image/qq-group.png" alt="TrendRadar QQ group QR code, group number 1007671021" width="150"/> |
-
-</div>
-
-<br>
-
-<a name="-support-project"></a>
-
-### 🧩 Another tool by the author: SanFrame
-
-<table role="presentation">
-<tr>
-<td width="96" align="center">
-<a href="https://ocr.sandev.cc/en/"><img src="_image/sanframe-icon.webp" alt="SanFrame" width="72" height="72"></a>
-</td>
-<td align="left">
-<strong>Clipboard &amp; Material Workspace · Major UI Redesign</strong><br>
-Fresh off a full-interface overhaul: collapsible sidebar, waterfall &amp; six group views, Quick Picker (<code>Win+V</code> / <code>⌘+⌥+V</code>), sharp Space Quick Peek, and local-only Notes &amp; Plans workspaces. Keeps screenshots, copied text and file references locally with crop/annotation, offline &amp; in-image OCR, offline document previews and batch PDF recognition.
-<br><br>
-Opt into the multi-provider AI assistant (including keyless local Ollama), external MCP, partial image blur and one-way Markdown mirroring for Obsidian (all off by default), plus Windows/macOS LAN sync and Android transfer. All built-in features are free without an account (optional online APIs follow provider billing).
-<br><br>
-<a href="https://ocr.sandev.cc/en/"><strong>Explore SanFrame →</strong></a>
-</td>
-</tr>
-</table>
-
-<a href="https://ocr.sandev.cc/en/"><img src="_image/sanframe-waterfall.jpg" alt="SanFrame major UI redesign: collapsible sidebar and waterfall workspace" width="100%"></a>
 
 <br>
 
@@ -3988,44 +3856,6 @@ Any client supporting Model Context Protocol can connect to TrendRadar:
    - Check config file format is correct
 
 </details>
-
-<br>
-
-## 📚 Related Projects
-
-> **4 Related Articles** (Chinese):
-
-- [Comment here for mobile Q&A by project author](https://mp.weixin.qq.com/s/KYEPfTPVzZNWFclZh4am_g)
-- [Breaking 1000 stars in 2 months - My GitHub project promotion experience](https://mp.weixin.qq.com/s/jzn0vLiQFX408opcfpPPxQ)
-- [Important notes for running this project via GitHub fork](https://mp.weixin.qq.com/s/C8evK-U7onG1sTTdwdW2zg)
-- [How to write WeChat Official Account or news articles based on this project](https://mp.weixin.qq.com/s/8ghyfDAtQZjLrnWTQabYOQ)
-
-> **AI Development**:
-- If you have niche requirements, you can develop based on my project yourself, even with zero programming experience
-- All my open-source projects use my own **AI-assisted software** to improve development efficiency, this tool is now open-source
-- **Core Function**: Quickly filter project code to feed AI, you just need to add personal requirements
-- **Project Address**: https://github.com/sansan0/ai-code-context-helper
-
-### Other Projects
-
-> 📍 Chairman Mao's Footprint Map - Interactive dynamic display of complete trajectory 1893-1976. Welcome comrades to contribute data
-
-- https://github.com/sansan0/mao-map
-
-> Bilibili Comment Data Visualization Analysis Software
-
-- https://github.com/sansan0/bilibili-comment-analyzer
-
-
-## Star History
-
-<a href="https://www.star-history.com/?type=date&repos=sansan0%2Ftrendradar">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=sansan0/trendradar&type=date&theme=dark&legend=top-left" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=sansan0/trendradar&type=date&legend=top-left" />
-   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=sansan0/trendradar&type=date&legend=top-left" />
- </picture>
-</a>
 
 <br>
 
