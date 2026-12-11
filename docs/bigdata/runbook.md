@@ -159,4 +159,4 @@ curl -s http://localhost:8000/api/realtime/platforms
 | 4 | 实时窗口分析 | 已完成（一次性 + 常驻 systemd） |
 | 5 | 批处理与 MLlib | 已完成（2026-12-11） |
 | 6 | FastAPI + ECharts | 已完成（API/大屏常驻 systemd） |
-| 7 | 联调与报告 | 展示化完成（2026-12-11）：新闻流、批量定时、六份报告草稿、PPT |
+| 7 | 联调与展示 | 展示化完成（2026-12-11）：新闻流、批量定时、PPT |
