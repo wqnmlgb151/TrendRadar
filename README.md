@@ -8,8 +8,6 @@
 
 <a href="https://trendradar.sandev.cc/zh/" title="TrendRadar 官方网站"><strong>🌐 官方网站</strong></a> · <a href="https://trendradar.sandev.cc/zh/docs/quick-start/" title="TrendRadar 官网文档"><strong>📖 官网文档</strong></a> · <a href="https://trendradar.sandev.cc/zh/docs/self-hosted-sources/" title="AI 自建热榜数据源"><strong>AI 自建热榜数据源</strong></a>
 
-<a href="https://trendshift.io/repositories/14726?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-14726" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/14726/monthly" alt="sansan0%2FTrendRadar | Trendshift" width="250" height="55"/></a>
-<a href="https://www.star-history.com/?type=date&repos=sansan0%2Ftrendradar" target="_blank" rel="noopener noreferrer"><picture><source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/badge?repo=sansan0/trendradar&theme=dark" /><img alt="Star History Rank" src="https://api.star-history.com/badge?repo=sansan0/trendradar" width="196" height="55" /></picture></a>
 
 
 [![GitHub Stars](https://img.shields.io/github/stars/sansan0/TrendRadar?style=flat-square&logo=github&color=yellow)](https://github.com/sansan0/TrendRadar/stargazers)
@@ -96,186 +94,9 @@ TrendRadar → Producer → Kafka → HDFS / Hive (ODS/DWD/DWS)
 |:---:|:---:|:---:|
 | [🚀 **快速开始**](#-快速开始) | [AI 智能分析](#-ai-智能分析) | [⚙️ **配置详解**](#配置详解) |
 | [Docker部署](#6-docker-部署) / [本地部署](#local-deploy) | [MCP客户端](#-mcp-客户端) | [📝 **更新日志**](#-更新日志) |
-| [🎯 **核心功能**](#-核心功能) | [💬 **社区交流**](#community) | [📚 **项目相关**](#-项目相关) |
+| [🎯 **核心功能**](#-核心功能) | [🎓 **大数据展示**](docs/bigdata/results.md) | [🖥️ **答辩 PPT**](docs/bigdata/defense.html) |
 
 </div>
-
-<br>
-
-- 感谢**为项目点 star** 的观众们，**fork** 你所欲也，**star** 我所欲也，两者得兼😍是对开源精神最好的支持
-
-<details>
-<summary>👉 点击展开：<strong>致谢名单</strong> (天使轮荣誉榜 🔥73+🔥 位)</summary>
-
-### 早期支持者致谢
-
-> 💡 **特别说明**：
->
-> 1. **关于名单**：下方表格记录了项目起步阶段（天使轮）的支持者。因早期人工统计繁琐，**难免存在疏漏或记录不全的情况，如有遗漏，实非本意，万望海涵**。
-> 2. **未来规划**：为了将有限的精力回归代码与功能迭代，**即日起不再人工维护此名单**。
->
-> 无论名字是否上榜，你们的每一份支持都是 TrendRadar 能够走到今天的基石。🙏
-
-### 基础设施支持
-
-感谢 **GitHub** 免费提供的基础设施，这是本项目得以**一键 fork**便捷运行的最大前提。
-
-### 数据支持
-
-本项目使用 [newsnow](https://github.com/ourongxing/newsnow) 项目的 API 获取多平台数据，特别感谢作者提供的服务。
-
-经联系，作者表示无需担心服务器压力，但这是基于他的善意和信任。请大家：
-- **前往 [newsnow 项目](https://github.com/ourongxing/newsnow) 点 star 支持**
-- Docker 部署时，请合理控制推送频率，勿竭泽而渔
-
-### 推广助力
-
-> 感谢以下平台和个人的推荐(按时间排列)
-
-- [小众软件](https://mp.weixin.qq.com/s/fvutkJ_NPUelSW9OGK39aA) - 开源软件推荐平台
-- [LinuxDo 社区](https://linux.do/) - 技术爱好者的聚集地
-- [阮一峰周刊](https://github.com/ruanyf/weekly) - 技术圈有影响力的周刊
-
-### 观众支持
-
-> 感谢**给予资金支持**的朋友们，你们的慷慨已化身为键盘旁的零食饮料，陪伴着项目的每一次迭代。
->
-> **关于"一元点赞"的回归**：
-> 随着 v5.0.0 版本的发布，项目迈入了一个新的阶段。为了支持日益增长的 API 成本和咖啡因消耗，"一元点赞"通道现已重新开启。你的每一份心意，都将转化为代码世界里的 Token 和动力。🚀 [前往支持](#-支持项目)
-
-|           点赞人            |  金额  |  日期  |             备注             |
-| :-------------------------: | :----: | :----: | :-----------------------: |
-|           D*5          |  1.8 * 3 | 2025.11.24  |    | 
-|           *鬼          |  1 | 2025.11.17  |    | 
-|           *超          |  10 | 2025.11.17  |    | 
-|           R*w          |  10 | 2025.11.17  | 这 agent 做的牛逼啊,兄弟    | 
-|           J*o          |  1 | 2025.11.17  | 感谢开源,祝大佬事业有成    | 
-|           *晨          |  8.88  | 2025.11.16  | 项目不错,研究学习中    | 
-|           *海          |  1  | 2025.11.15  |    | 
-|           *德          |  1.99  | 2025.11.15  |    | 
-|           *疏          |  8.8  | 2025.11.14  |  感谢开源，项目很棒，支持一下   | 
-|           M*e          |  10  | 2025.11.14  |  开源不易，大佬辛苦了   | 
-|           **柯          |  1  | 2025.11.14  |     | 
-|           *云          |  88  | 2025.11.13  |    好项目，感谢开源  | 
-|           *W          |  6  | 2025.11.13  |      | 
-|           *凯          |  1  | 2025.11.13  |      | 
-|           对*.          |  1  | 2025.11.13  |    Thanks for your TrendRadar  | 
-|           s*y          |  1  | 2025.11.13  |      | 
-|           **翔          |  10  | 2025.11.13  |   好项目，相见恨晚，感谢开源！     | 
-|           *韦          |  9.9  | 2025.11.13  |   TrendRadar超赞，请老师喝咖啡~     | 
-|           h*p          |  5  | 2025.11.12  |   支持中国开源力量，加油！     | 
-|           c*r          |  6  | 2025.11.12  |        | 
-|           a*n          |  5  | 2025.11.12  |        | 
-|           。*c          |  1  | 2025.11.12  |    感谢开源分享    | 
-|           *记          |  1  | 2025.11.11  |        | 
-|           *主          |  1  | 2025.11.10  |        | 
-|           *了          |  10  | 2025.11.09  |        | 
-|           *杰          |  5  | 2025.11.08  |        | 
-|           *点          |  8.80  | 2025.11.07  |   开发不易，支持一下。     | 
-|           Q*Q          |  6.66  | 2025.11.07  |   感谢开源！     | 
-|           C*e          |  1  | 2025.11.05  |        | 
-|           Peter Fan          |  20  | 2025.10.29  |        | 
-|           M*n          |  1  | 2025.10.27  |      感谢开源  | 
-|           *许          |  8.88  | 2025.10.23  |      老师 小白一枚，摸了几天了还没整起来，求教  | 
-|           Eason           |  1  | 2025.10.22  |      还没整明白，但你在做好事  | 
-|           P*n           |  1  | 2025.10.20  |          |
-|           *杰           |  1  | 2025.10.19  |          |
-|           *徐           |  1  | 2025.10.18  |          |
-|           *志           |  1  | 2025.10.17  |          |
-|           *😀           |  10  | 2025.10.16  |     点赞     |
-|           **杰           |  10  | 2025.10.16  |          |
-|           *啸           |  10  | 2025.10.16  |          |
-|           *纪           |  5  | 2025.10.14  | TrendRadar         |
-|           J*d           |  1  | 2025.10.14  | 谢谢你的工具，很好玩...          |
-|           *H           |  1  | 2025.10.14  |           |
-|           那*O           |  10  | 2025.10.13  |           |
-|           *圆           |  1  | 2025.10.13  |           |
-|           P*g           |  6  | 2025.10.13  |           |
-|           Ocean           |  20  | 2025.10.12  |  ...真的太棒了！！！小白级别也能直接用...         |
-|           **培           |  5.2  | 2025.10.2  |  github-yzyf1312:开源万岁         |
-|           *椿           |  3  | 2025.9.23  |  加油，很不错         |
-|           *🍍           |  10  | 2025.9.21  |           |
-|           E*f           |  1  | 2025.9.20  |           |
-|           *记            |  1  | 2025.9.20  |           |
-|           z*u            |  2  | 2025.9.19  |           |
-|           **昊            |  5  | 2025.9.17  |           |
-|           *号            |  1  | 2025.9.15  |           |
-|           T*T            |  2  | 2025.9.15  |  点赞         |
-|           *家            |  10  | 2025.9.10  |           |
-|           *X            |  1.11  | 2025.9.3  |           |
-|           *飙            |  20  | 2025.8.31  |  来自老童谢谢         |
-|           *下            |  1  | 2025.8.30  |           |
-|           2*D            |  88  | 2025.8.13 下午 |           |
-|           2*D            |  1  | 2025.8.13 上午 |           |
-|           S*o            |  1  | 2025.8.05 |   支持一下        |
-|           *侠            |  10  | 2025.8.04 |           |
-|           x*x            |  2  | 2025.8.03 |  trendRadar 好项目 点赞          |
-|           *远            |  1  | 2025.8.01 |            |
-|           *邪            |  5  | 2025.8.01 |            |
-|           *梦            |  0.1  | 2025.7.30 |            |
-|           **龙            |  10  | 2025.7.29 |      支持一下      |
-
-
-</details>
-
-<br>
-
-## 🪄 赞助商
-
-<p align="center">
-<a href="https://trendradar.sandev.cc/zh/sponsors/">有意赞助？点击查看赞助与合作详情</a>
-</p>
-
-<br>
-
-### 🤝 二次开发与引用
-
-如果你在项目中使用或借鉴了本项目的思路、核心代码，**非常欢迎**在 README 或文档中注明来源并附上本仓库链接。
-
-这将有助于项目的持续维护和社区发展，感谢你的尊重与支持！❤️
-
-
-<a name="community"></a>
-
-### 💬 社区交流
-
-- **GitHub Issues**：适合具体的技术问题。提问时请提供完整信息（截图、错误日志等），有助于快速定位。
-- **公众号交流**：建议优先在相关文章下的留言区交流。若需后台提问，**先点赞/推荐**文章是最好的"敲门砖"，我在后台都能感受到这份心意哟 (´▽`ʃ♡ƪ)。
-
-> **友情提示**：
-> 本项目为开源分享，非商业产品。把作者当朋友而非客服，沟通效率会更高哦！
-
-<div align="center">
-
-| 公众号关注 | QQ 群交流 |
-| :---: | :---: |
-| <img src="_image/weixin.png" width="500" title="硅基茶水间"/> | <img src="_image/qq-group.png" alt="TrendRadar QQ 群二维码，群号 1007671021" width="150"/> |
-
-</div>
-
-<br>
-
-<a name="-支持项目"></a>
-
-### 🧩 作者的另一款工具：SanFrame
-
-<table role="presentation">
-<tr>
-<td width="96" align="center">
-<a href="https://ocr.sandev.cc/"><img src="_image/sanframe-icon.webp" alt="SanFrame" width="72" height="72"></a>
-</td>
-<td align="left">
-<strong>剪贴板与资料管理工作台 · 全新界面大改版</strong><br>
-迎来覆盖整个界面的重大升级：可折叠侧栏、瀑布流与六视图组合、快捷选择浮窗（<code>Win+V</code> / <code>⌘+⌥+V</code>）、高清空格速览，以及仅留本机的「笔记」与「计划」工作区。截图、复制内容与文件引用自动留存本机，内置标注裁剪、离线与图内 OCR、离线文档预览及 PDF 批量识别。
-<br><br>
-支持多模型 AI 助手（含本地免密钥 Ollama）、外部 MCP、图片局部打码与 Obsidian 单向 Markdown 镜像（均默认关闭，按授权运行）；支持 Windows / macOS 局域网同步及安卓端互传。内置功能全部免费、无需账号（自配第三方在线服务按服务商计费）。
-<br><br>
-<a href="https://ocr.sandev.cc/"><strong>了解 SanFrame →</strong></a>
-</td>
-</tr>
-</table>
-
-<a href="https://ocr.sandev.cc/"><img src="_image/sanframe-waterfall.jpg" alt="SanFrame 全新界面大改版：可折叠侧栏与真瀑布流工作台" width="100%"></a>
 
 <br>
 
@@ -985,7 +806,6 @@ https://github.com/sansan0/TrendRadar/blob/master/.github/workflows/crawler.yml
 
 ### 2025/06/18 - v1.1.0
 
-> **200 star⭐** 了, 继续给大伙儿助兴~近期，在我的"怂恿"下，挺多人在我公众号点赞分享推荐助力了我，我都在后台看见了具体账号的鼓励数据，很多都成了天使轮老粉（我玩公众号才一个多月，虽然注册是七八年前的事了哈哈，属于上车早，发车晚），但因为你们没有留言或私信我，所以我也无法一一回应并感谢支持，在此一并谢谢！
 
 1. 重要的更新，加了权重，你现在看到的新闻都是最热点最有关注度的出现在最上面
 2. 更新文档使用，因为近期更新了很多功能，而且之前的使用文档我偷懒写的简单（见下面的 ⚙️ frequency_words.txt 配置完整教程）
@@ -2163,7 +1983,6 @@ GitHub Pages 在国内访问较慢，[Cloudflare Pages](https://pages.cloudflare
 
    恭喜！现在你可以开始享受 TrendRadar 带来的高效信息流了。
 
-   💬 **加入社区**：欢迎关注公众号「**[硅基茶水间](#-支持项目)**」，分享你的使用心得和高级玩法。
 
    <br>
 
@@ -3674,12 +3493,10 @@ TrendRadar v3.0.0 新增了基于 **MCP (Model Context Protocol)** 的 AI 分析
 
 Cherry Studio 提供 GUI 配置界面，5 分钟快速部署，复杂的部分是一键安装的。
 
-**图文部署教程**：现已更新到我的[公众号](#-支持项目)，回复 "mcp" 即可
 
 **详细部署教程**：[README-Cherry-Studio.md](README-Cherry-Studio.md)
 
 **部署模式说明**：
-- **STDIO 模式（推荐）**：一次配置后续无需重复配置，**图文部署教程**中仅以此模式的配置为例。
 - **HTTP 模式（备选）**：如果 STDIO 模式配置遇到问题，可使用 HTTP 模式。此模式的配置方式与 STDIO 基本一致，但复制粘贴的内容就一行，不易出错。唯一需要注意的是每次使用前都需要手动启动一下服务。详细请参考 [README-Cherry-Studio.md](README-Cherry-Studio.md) 底部的 HTTP 模式说明。
 
 ### 2. 学习与 AI 对话的姿势
@@ -3997,44 +3814,6 @@ MCP Inspector 是官方调试工具，用于测试 MCP 连接：
    - 检查配置文件格式是否正确
 
 </details>
-
-<br>
-
-## 📚 项目相关
-
-> **4 篇文章**：
-
-- [可在该文章下方留言，方便项目作者用手机答疑](https://mp.weixin.qq.com/s/KYEPfTPVzZNWFclZh4am_g)
-- [2个月破 1000 star，我的GitHub项目推广实战经验](https://mp.weixin.qq.com/s/jzn0vLiQFX408opcfpPPxQ)
-- [github fork 运行本项目的注意事项 ](https://mp.weixin.qq.com/s/C8evK-U7onG1sTTdwdW2zg)
-- [基于本项目，如何开展公众号或者新闻资讯类文章写作](https://mp.weixin.qq.com/s/8ghyfDAtQZjLrnWTQabYOQ)
-
->**AI 开发**：
-- 如果你有小众需求，完全可以基于我的项目自行开发，零编程基础的也可以试试
-- 我所有的开源项目或多或少都使用了自己写的**AI辅助软件**来提升开发效率，这款工具已开源
-- **核心功能**：迅速筛选项目代码喂给AI，你只需要补充个人需求即可
-- **项目地址**：https://github.com/sansan0/ai-code-context-helper
-
-### 其余项目
-
-> 📍 毛主席足迹地图 - 交互式动态展示1893-1976年完整轨迹。欢迎诸位同志贡献数据
-
-- https://github.com/sansan0/mao-map
-
-> 哔哩哔哩(bilibili)评论区数据可视化分析软件
-
-- https://github.com/sansan0/bilibili-comment-analyzer
-
-
-## Star History
-
-<a href="https://www.star-history.com/?type=date&repos=sansan0%2Ftrendradar">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=sansan0/trendradar&type=date&theme=dark&legend=top-left" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=sansan0/trendradar&type=date&legend=top-left" />
-   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=sansan0/trendradar&type=date&legend=top-left" />
- </picture>
-</a>
 
 <br>
 

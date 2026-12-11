@@ -109,9 +109,20 @@ curl -s http://localhost:8000/api/realtime/platforms
 | 健康检查 | `infra/scripts/healthcheck.sh` 全部 OK |
 | 大屏 API | `:8000`，health 返回 152850 / 2830 / 11 / 9；浏览器渲染正常 |
 
-服务单元：`hadoop-namenode`、`hadoop-datanode`、`hadoop-datanode2`、`yarn-resourcemanager`、`yarn-nodemanager`、`hive-metastore`、`kafka`、`mysql`、`trendradar-ingest`、`trendradar-realtime`、`trendradar-api`、`trendradar-batch.timer`、`trendradar-ml.timer`。
+服务单元：`hadoop-namenode`、`hadoop-datanode`、`hadoop-datanode2`、`yarn-resourcemanager`、`yarn-nodemanager`、`hive-metastore`、`kafka`、`mysql`、`trendradar-ingest`、`trendradar-realtime`、`trendradar-api`、`trendradar-collect.timer`、`trendradar-batch.timer`、`trendradar-ml.timer`。
 
-实时新闻流写入 `rt_news_feed`，由 `realtime_analytics.py` 的第三个 query 维护；大屏标题链接跳转原文。
+数据节奏：
+
+| 环节 | 频率 |
+|------|------|
+| 自动抓取（`trendradar-collect.timer`） | 每 10 分钟，抓当前热榜写 Kafka |
+| Kafka → ODS | Structured Streaming，30 秒触发 |
+| 实时窗口 / 新闻流 | 30 秒触发；5 分钟窗口、1 分钟滑动、10 分钟水位线 |
+| 大屏 API | 10 秒轮询；右上角页面时钟 1 秒跳动 |
+| DWD / DWS | `trendradar-batch.timer` 每小时 :15 |
+| ADS + KMeans/LDA | `trendradar-ml.timer` 每 6 小时 :45 |
+
+实时新闻流写入 `rt_news_feed`，由 `realtime_analytics.py` 的第三个 query 维护；大屏标题链接跳转原文。实时情感图表已从大屏移除，但 `rt_sentiment_window` 仍保留，供平台最近窗口与报告使用。
 
 端到端结果、六名成员可引用数据见 `docs/bigdata/results.md`。
 

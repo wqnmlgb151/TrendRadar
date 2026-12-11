@@ -1,0 +1,11 @@
+[Unit]
+Description=TrendRadar scheduled crawl to Kafka
+After=network-online.target kafka.service
+Wants=network-online.target kafka.service
+
+[Service]
+Type=oneshot
+User=ubuntu
+Group=ubuntu
+ExecStart=/opt/trendradar/infra/scripts/run_collect.sh
+TimeoutStartSec=600
