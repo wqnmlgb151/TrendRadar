@@ -210,7 +210,7 @@ function renderTrend(items) {
     instance.setOption(emptyOption("暂无情感趋势"), true);
     return;
   }
-  const hours = [...new Set(items.map((item) => item.hr))].sort();
+  const times = [...new Set(items.map((item) => item.window_end))].sort();
   const labels = ["positive", "neutral", "negative"];
   const series = labels.map((label) => ({
     name: label,
@@ -220,9 +220,9 @@ function renderTrend(items) {
     lineStyle: { width: 2, color: SENTIMENT_COLORS[label] },
     itemStyle: { color: SENTIMENT_COLORS[label] },
     areaStyle: { opacity: 0.08 },
-    data: hours.map((hour) =>
+    data: times.map((time) =>
       items
-        .filter((item) => item.hr === hour && item.sentiment_label === label)
+        .filter((item) => item.window_end === time && item.sentiment_label === label)
         .reduce((sum, item) => sum + Number(item.event_count), 0),
     ),
   }));
@@ -231,7 +231,12 @@ function renderTrend(items) {
       tooltip: { trigger: "axis" },
       legend: { top: 0, textStyle: { color: "#94a3b8" } },
       grid: { left: 44, right: 24, top: 34, bottom: 30 },
-      xAxis: { type: "category", data: hours, axisLabel: AXIS_LABEL, axisLine: AXIS_LINE },
+      xAxis: {
+        type: "category",
+        data: times.map((time) => formatEventTime(time).slice(6)),
+        axisLabel: AXIS_LABEL,
+        axisLine: AXIS_LINE,
+      },
       yAxis: { type: "value", axisLabel: AXIS_LABEL, splitLine: SPLIT_LINE, axisLine: AXIS_LINE },
       series,
     },
@@ -270,6 +275,30 @@ async function fetchNews() {
   return getJSON(`/api/realtime/news?${params.toString()}`);
 }
 
+function selectedMinutes() {
+  return Number(document.getElementById("windowSelect")?.value || 30);
+}
+
+function updateWindowTitles(minutes) {
+  const hotword = document.getElementById("hotwordTitle");
+  const keyword = document.getElementById("keywordTitle");
+  const platform = document.getElementById("platformTitle");
+  const trend = document.getElementById("trendTitle");
+  if (hotword) hotword.textContent = `近 ${minutes} 分钟热词 Top 20`;
+  if (keyword) keyword.textContent = `近 ${minutes} 分钟关键词 Top 20`;
+  if (platform) platform.textContent = `近 ${minutes} 分钟平台事件数`;
+  if (trend) trend.textContent = `近 ${minutes} 分钟情感趋势`;
+}
+
+let nextRefreshAt = Date.now() + 10000;
+
+function updateCountdowns() {
+  const left = Math.max(0, Math.ceil((nextRefreshAt - Date.now()) / 1000));
+  document.querySelectorAll(".refresh-countdown").forEach((el) => {
+    el.textContent = `${left}s`;
+  });
+}
+
 async function refreshNewsOnly() {
   try {
     const news = await fetchNews();
@@ -282,13 +311,16 @@ async function refreshNewsOnly() {
 
 async function refresh() {
   try {
+    const minutes = selectedMinutes();
+    updateWindowTitles(minutes);
+    nextRefreshAt = Date.now() + 10000;
     const [health, hotwords, platforms, keywords, trend, topics, news] =
       await Promise.all([
         getJSON("/api/health"),
-        getJSON("/api/realtime/hotwords?limit=20"),
-        getJSON("/api/realtime/platforms"),
-        getJSON("/api/offline/keywords?limit=20"),
-        getJSON("/api/offline/sentiment-trend"),
+        getJSON(`/api/realtime/hotwords?limit=20&minutes=${minutes}`),
+        getJSON(`/api/realtime/platforms?minutes=${minutes}`),
+        getJSON(`/api/realtime/keywords?limit=20&minutes=${minutes}`),
+        getJSON(`/api/realtime/sentiment-trend?minutes=${minutes}`),
         getJSON("/api/offline/topics"),
         fetchNews(),
       ]);
@@ -327,6 +359,9 @@ async function refresh() {
 ["newsPlatform", "newsSentiment"].forEach((id) => {
   document.getElementById(id).addEventListener("change", refreshNewsOnly);
 });
+document.getElementById("windowSelect").addEventListener("change", () => {
+  refresh();
+});
 document.getElementById("newsKeyword").addEventListener("keydown", (event) => {
   if (event.key === "Enter") {
     event.preventDefault();
@@ -346,6 +381,10 @@ function updateClock() {
 }
 
 updateClock();
-setInterval(updateClock, 1000);
+updateCountdowns();
+setInterval(() => {
+  updateClock();
+  updateCountdowns();
+}, 1000);
 refresh();
 setInterval(refresh, 10000);

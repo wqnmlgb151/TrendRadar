@@ -65,26 +65,71 @@ def health() -> Dict[str, Any]:
 @app.get("/api/realtime/hotwords")
 def realtime_hotwords(
     limit: int = Query(20, ge=1, le=100),
+    minutes: int = Query(30, ge=5, le=240),
 ) -> Dict[str, Any]:
     settings = Settings.from_env()
     rows = query(
         """
         SELECT keyword, SUM(mention_count) AS mention_count
         FROM rt_hotword_window
-        WHERE window_end = (SELECT MAX(window_end) FROM rt_hotword_window)
+        WHERE window_end > (SELECT MAX(window_end) FROM rt_hotword_window) - INTERVAL %s MINUTE
+          AND MOD(MINUTE(window_end), 5) = 0
+          AND keyword NOT REGEXP '^[0-9]'
+          AND keyword NOT IN ('为什么', '什么', '怎么', '如何', '哪些', '多少')
         GROUP BY keyword
         ORDER BY mention_count DESC
         LIMIT %s
         """,
-        (limit,),
+        (minutes, limit),
         settings,
     )
     window = query_one(
-        "SELECT MAX(window_start) AS start_ts, MAX(window_end) AS end_ts "
-        "FROM rt_hotword_window"
+        "SELECT MAX(window_end) - INTERVAL %s MINUTE AS start_ts, "
+        "MAX(window_end) AS end_ts FROM rt_hotword_window",
+        (minutes,),
+        settings,
     )
     return {
         "time": generated_at(settings),
+        "minutes": minutes,
+        "window": window or {},
+        "items": rows,
+    }
+
+
+@app.get("/api/realtime/keywords")
+def realtime_keywords(
+    limit: int = Query(20, ge=1, le=100),
+    minutes: int = Query(30, ge=5, le=240),
+) -> Dict[str, Any]:
+    settings = Settings.from_env()
+    rows = query(
+        """
+        SELECT keyword, SUM(mention_count) AS mention_count
+        FROM rt_hotword_window
+        WHERE window_end > (SELECT MAX(window_end) FROM rt_hotword_window) - INTERVAL %s MINUTE
+          AND MOD(MINUTE(window_end), 5) = 0
+          AND keyword NOT REGEXP '^[0-9]'
+          AND keyword REGEXP '[一-龥]'
+          AND keyword NOT IN ('为什么', '什么', '怎么', '如何', '哪些', '多少',
+                              '一人', '一切', '一周', '一年', '一次', '一起',
+                              '七成', '万人', '万元', 'n年')
+        GROUP BY keyword
+        ORDER BY mention_count DESC
+        LIMIT %s
+        """,
+        (minutes, limit),
+        settings,
+    )
+    window = query_one(
+        "SELECT MAX(window_end) - INTERVAL %s MINUTE AS start_ts, "
+        "MAX(window_end) AS end_ts FROM rt_hotword_window",
+        (minutes,),
+        settings,
+    )
+    return {
+        "time": generated_at(settings),
+        "minutes": minutes,
         "window": window or {},
         "items": rows,
     }
@@ -142,7 +187,9 @@ def realtime_news(
 
 
 @app.get("/api/realtime/platforms")
-def realtime_platforms() -> Dict[str, Any]:
+def realtime_platforms(
+    minutes: int = Query(30, ge=5, le=240),
+) -> Dict[str, Any]:
     settings = Settings.from_env()
     rows = query(
         """
@@ -156,27 +203,56 @@ def realtime_platforms() -> Dict[str, Any]:
              LIMIT 1),
             s.platform_id
           ) AS platform_name,
-          SUM(s.event_count) AS event_count,
-          MAX(s.window_end) AS window_end
+          SUM(s.event_count) AS event_count
         FROM rt_sentiment_window s
-        JOIN (
-          SELECT platform_id, MAX(window_end) AS max_end
-          FROM rt_sentiment_window
-          GROUP BY platform_id
-        ) latest
-          ON latest.platform_id = s.platform_id
-         AND latest.max_end = s.window_end
+        WHERE s.window_end > (SELECT MAX(window_end) FROM rt_sentiment_window) - INTERVAL %s MINUTE
+          AND MOD(MINUTE(s.window_end), 5) = 0
         GROUP BY s.platform_id
         ORDER BY event_count DESC
         """,
-        settings=settings,
+        (minutes,),
+        settings,
     )
     window = query_one(
-        "SELECT MAX(window_start) AS start_ts, MAX(window_end) AS end_ts "
-        "FROM rt_sentiment_window"
+        "SELECT MAX(window_end) - INTERVAL %s MINUTE AS start_ts, "
+        "MAX(window_end) AS end_ts FROM rt_sentiment_window",
+        (minutes,),
+        settings,
     )
     return {
         "time": generated_at(settings),
+        "minutes": minutes,
+        "window": window or {},
+        "items": rows,
+    }
+
+
+@app.get("/api/realtime/sentiment-trend")
+def realtime_sentiment_trend(
+    minutes: int = Query(30, ge=5, le=240),
+) -> Dict[str, Any]:
+    settings = Settings.from_env()
+    rows = query(
+        """
+        SELECT window_end, sentiment_label, SUM(event_count) AS event_count
+        FROM rt_sentiment_window
+        WHERE window_end > (SELECT MAX(window_end) FROM rt_sentiment_window) - INTERVAL %s MINUTE
+          AND MOD(MINUTE(window_end), 5) = 0
+        GROUP BY window_end, sentiment_label
+        ORDER BY window_end, sentiment_label
+        """,
+        (minutes,),
+        settings,
+    )
+    window = query_one(
+        "SELECT MAX(window_end) - INTERVAL %s MINUTE AS start_ts, "
+        "MAX(window_end) AS end_ts FROM rt_sentiment_window",
+        (minutes,),
+        settings,
+    )
+    return {
+        "time": generated_at(settings),
+        "minutes": minutes,
         "window": window or {},
         "items": rows,
     }

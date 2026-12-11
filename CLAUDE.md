@@ -166,7 +166,7 @@ load_config() → AppContext → Scheduler.resolve()
 - **模块分工**：`ingest/`（A 采集接入）、`warehouse/`（C 数仓）、`streaming/`（D 实时）、`batch/`（E 批处理与 MLlib）、`serving/`（F API/大屏）、`tools/`（回放、体检）。
 - **文档**：架构与数据流见 `docs/bigdata/architecture.md`，实测结果见 `docs/bigdata/results.md`，运维见 `docs/bigdata/runbook.md`；成员报告不纳入仓库，仅保留在本地 `.local/reports/`。
 - **依赖边界**：`bigdata.common` 与 `bigdata.tools.doctor` 必须能在未安装 Spark/Kafka 依赖时导入；重依赖在 Phase 1 以可选依赖组引入。
-- **当前状态**：VM 上全链路常驻：HDFS/YARN/Hive/Kafka/MySQL + `trendradar-ingest`/`trendradar-realtime`/`trendradar-api`；自动抓取每 10 分钟、DWD/DWS 每小时、ADS/ML 每 6 小时由 systemd timer 触发；实时新闻流 `rt_news_feed` 6,000+ 条，标题可跳原文；大屏在 `:8000`，10 秒轮询 + 1 秒页面时钟。
+- **当前状态**：VM 上全链路常驻：HDFS/YARN/Hive/Kafka/MySQL + `trendradar-ingest`/`trendradar-realtime`/`trendradar-api`；自动抓取每 5 分钟、DWD/DWS 每小时、ADS/ML 每 6 小时由 systemd timer 触发；实时新闻流 `rt_news_feed` 6,000+ 条，标题可跳原文；大屏在 `:8000`，10 秒轮询、1 秒页面时钟与每图倒计时，统计窗口 5/15/30/60 分钟可切换。
 
 ## 关键约定
 
