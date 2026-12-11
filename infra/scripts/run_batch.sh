@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# 运行 DWD + DWS 批处理；参数为日期，默认今天。
+set -euo pipefail
+
+source /etc/profile.d/bigdata.sh
+cd /opt/trendradar
+DT=${1:-$(date +%F)}
+
+spark-submit --master yarn --deploy-mode client \
+  bigdata/warehouse/build_dwd.py --dt "$DT"
+spark-submit --master yarn --deploy-mode client \
+  bigdata/warehouse/build_dws.py --dt "$DT"

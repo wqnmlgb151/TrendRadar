@@ -162,7 +162,7 @@ load_config() → AppContext → Scheduler.resolve()
 - **模块分工**：`ingest/`（A 采集接入）、`warehouse/`（C 数仓）、`streaming/`（D 实时）、`batch/`（E 批处理与 MLlib）、`serving/`（F API/大屏）、`tools/`（回放、体检）。
 - **报告提纲**：`docs/bigdata/members/member-{a..f}.md`；架构与数据流见 `docs/bigdata/architecture.md`。
 - **依赖边界**：`bigdata.common` 与 `bigdata.tools.doctor` 必须能在未安装 Spark/Kafka 依赖时导入；重依赖在 Phase 1 以可选依赖组引入。
-- **当前阶段**：Phase 0～2 已完成。VM（Ubuntu 24.04，8 vCPU/20 GB）上已跑通 Hadoop 3.3.6 + Hive 3.1.3 + Spark 3.5.3 + Kafka 3.7.2 + MySQL 8.0.46；Producer 已向 Kafka 写入 5598 条事件。下一步 Phase 3：ODS/DWD/DWS 与 Spark 入库。
+- **当前阶段**：Phase 0～3 已完成。VM（Ubuntu 24.04，8 vCPU/20 GB）上已跑通 Hadoop 3.3.6 + Hive 3.1.3 + Spark 3.5.3 + Kafka 3.7.2 + MySQL 8.0.46；Kafka 中 5598 条事件已完成 ODS（5598）→ DWD（5598）→ DWS（平台 230 / 关键词 29427 / 情感 541）。下一步 Phase 4：实时窗口（热词/情感）与 MySQL sink。
 
 ## 关键约定
 
