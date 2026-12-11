@@ -36,3 +36,4 @@ editor/*.tsbuildinfo
 Thumbs.db
 .idea/
 .vscode/
+.local/

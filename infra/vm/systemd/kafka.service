@@ -1,0 +1,21 @@
+[Unit]
+Description=Apache Kafka (KRaft)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ubuntu
+Group=ubuntu
+Environment=JAVA_HOME=/usr/lib/jvm/java-8-openjdk-amd64
+Environment=KAFKA_HEAP_OPTS=-Xms1g -Xmx1g
+Environment=LOG_DIR=/data/logs/kafka
+Environment=PATH=/opt/bigdata/kafka/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=/opt/bigdata/kafka/bin/kafka-server-start.sh /opt/bigdata/kafka/config/kraft/server.properties
+Restart=on-failure
+RestartSec=10
+LimitNOFILE=65536
+TimeoutStartSec=300
+
+[Install]
+WantedBy=multi-user.target

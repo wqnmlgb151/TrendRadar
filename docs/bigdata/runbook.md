@@ -1,18 +1,19 @@
 # 运维手册（Runbook）
 
-## 1. VM 规格
+## 1. VM 规格（实际）
 
-| 项目 | 默认值 |
+| 项目 | 实际值 |
 |------|--------|
 | CPU | 2 处理器 × 4 核 = 8 vCPU |
-| 内存 | 20 GB |
-| 系统盘 | 60 GB |
-| 数据盘 | 140 GB，挂载 `/data` |
-| swap | 8 GB 文件（兜底，不作为性能方案） |
-| 系统 | Ubuntu 22.04 LTS |
-| 网络 | 桥接；宿主机可直接访问 VM IP |
-| JDK | 11 |
-| Python（PySpark） | 3.11 |
+| 内存 | 约 19 GiB（标称 20 GB） |
+| 磁盘 | 单盘 200 GB，根分区 197 GB，可用约 176 GB |
+| `/data` | 单盘上的目录，承载 HDFS/Kafka/checkpoint/日志 |
+| swap | 3.8 GB `/swap.img`（未扩到 8 GB） |
+| 系统 | Ubuntu 24.04.5 LTS |
+| 网络 | `ens33` 192.168.147.154/24，桥接；宿主机可直接访问 |
+| 代理 | VM 内 Clash Verge `127.0.0.1:7897`；GitHub/PyPI 直连不稳时使用 |
+| JDK | OpenJDK 8（`/usr/lib/jvm/java-8-openjdk-amd64`） |
+| Python（PySpark） | 3.12.3（系统自带，实测 PySpark 3.5.3 可用） |
 
 宿主机 32 GB 时给 VM 20 GB，Windows 保留 12 GB；若只能给 16 GB，改用 `small-16g` 档并让流/批错峰。
 
@@ -32,12 +33,18 @@
 
 ```
 /opt/bigdata/            # Hadoop / Hive / Spark / Kafka 安装目录
+/opt/bigdata/hadoop-dn2/ # 第二个 DataNode 的独立配置
+/opt/trendradar/         # TrendRadar 应用代码（uv 虚拟环境）
 /data/hadoop/name        # NameNode 元数据
-/data/hadoop/data        # DataNode 数据
-/data/kafka-logs         # Kafka 日志
-/data/mysql              # MySQL 数据
+/data/hadoop/data        # DataNode 1 数据
+/data/hadoop/data2       # DataNode 2 数据（同一物理盘）
+/data/hadoop/yarn-local  # YARN 本地目录
+/data/kafka-logs         # Kafka 日志（KRaft）
 /data/checkpoints        # 本地临时 checkpoint（正式 checkpoint 在 HDFS）
+/data/logs/              # Hadoop/YARN/Hive/Spark/Kafka 日志
 ```
+
+MySQL 数据仍使用 apt 默认的 `/var/lib/mysql`（数据量小，未迁移 datadir）。
 
 ## 4. 档位
 
@@ -80,6 +87,21 @@ spark-sql -e "show databases;"
 beeline -u jdbc:hive2://localhost:10000 -e "show databases;"
 ```
 
+## 5.1 已实测（2026-12-11）
+
+| 项 | 结果 |
+|----|------|
+| HDFS | 2 DataNode，复制因子 2，`hdfs dfsadmin -report` 正常 |
+| YARN | 1 NodeManager `RUNNING`，12288 MB / 6 vCPU |
+| Hive | schema 3.1.0，Metastore 9083 |
+| Kafka | 3.7.2 KRaft，Topic 3 个，各 2 分区 |
+| Spark | 3.5.3 on YARN，Spark SQL 读 Hive，PySpark `range(10)` 通过 |
+| Producer | 5598 条事件写入 `trendradar.news.raw`，offset 合计 5598 |
+| 测试 | 37 个 bigdata 单元测试通过 |
+| 健康检查 | `infra/scripts/healthcheck.sh` 全部 OK |
+
+服务单元：`hadoop-namenode`、`hadoop-datanode`、`hadoop-datanode2`、`yarn-resourcemanager`、`yarn-nodemanager`、`hive-metastore`、`kafka`、`mysql`。
+
 ## 6. 故障排查
 
 | 现象 | 先查 |
@@ -106,8 +128,8 @@ beeline -u jdbc:hive2://localhost:10000 -e "show databases;"
 | Phase | 内容 | 状态 |
 |-------|------|------|
 | 0 | 骨架、事件契约、档位、体检 | 已完成 |
-| 1 | Producer / 情感 / 分词 / 回放 | 已完成（本机；Kafka 端到端待 VM） |
-| 2 | Hadoop / YARN / Kafka / Hive / MySQL 安装 | 待开始 |
+| 1 | Producer / 情感 / 分词 / 回放 | 已完成（VM Kafka 端到端已验证） |
+| 2 | Hadoop / YARN / Kafka / Hive / MySQL 安装 | 已完成（2026-12-11） |
 | 3 | ODS / DWD / DWS | 待开始 |
 | 4 | 实时窗口分析 | 待开始 |
 | 5 | 批处理与 MLlib | 待开始 |
