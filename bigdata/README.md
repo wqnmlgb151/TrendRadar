@@ -6,7 +6,7 @@
 TrendRadar → SQLite → Producer → Kafka → HDFS → Hive → Spark → MySQL → FastAPI + ECharts
 ```
 
-当前状态：**Phase 3 已完成**。已具备事件契约、运行配置、资源档位、环境体检、SQLite 读取、情感/分词、Producer（dry-run / JSONL / Kafka）、历史回放，以及 Hive ODS/DWD/DWS 分层与 Spark 入库/清洗/汇总作业；流处理、批处理与服务模块按计划继续。
+当前状态：**Phase 4 已完成一次性验证**。已具备事件契约、Producer、历史回放、Hive ODS/DWD/DWS、5 分钟实时热词/情感窗口与 MySQL sink；批处理、MLlib 与大屏按计划继续。
 
 ## 目录
 
@@ -44,6 +44,10 @@ uv run python -m bigdata.tools.replay --db output/news/2025-12-27.db --rate 30 -
 # VM 数仓（Phase 3）
 bash infra/scripts/run_ods.sh --once          # Kafka → ODS
 bash infra/scripts/run_batch.sh 2025-12-27    # ODS → DWD → DWS
+
+# VM 实时窗口（Phase 4）
+bash infra/scripts/run_realtime.sh --once     # 处理当前数据后退出
+bash infra/scripts/run_realtime.sh            # 持续运行
 ```
 
 ## 配置方式

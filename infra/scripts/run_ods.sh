@@ -5,6 +5,7 @@ set -euo pipefail
 
 source /etc/profile.d/bigdata.sh
 cd /opt/trendradar
+export PYTHONPATH=/opt/trendradar${PYTHONPATH:+:$PYTHONPATH}
 
 args=("$@")
 if [ ${#args[@]} -eq 0 ]; then

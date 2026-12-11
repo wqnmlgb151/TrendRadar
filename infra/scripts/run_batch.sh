@@ -4,6 +4,7 @@ set -euo pipefail
 
 source /etc/profile.d/bigdata.sh
 cd /opt/trendradar
+export PYTHONPATH=/opt/trendradar${PYTHONPATH:+:$PYTHONPATH}
 DT=${1:-$(date +%F)}
 
 spark-submit --master yarn --deploy-mode client \

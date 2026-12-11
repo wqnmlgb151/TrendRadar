@@ -16,43 +16,8 @@ from typing import List, Optional
 
 from pyspark.sql import SparkSession
 from pyspark.sql.functions import col, from_json, hour, lpad, to_date, to_timestamp
-from pyspark.sql.types import (
-    ArrayType,
-    DoubleType,
-    IntegerType,
-    StringType,
-    StructField,
-    StructType,
-)
 
-EVENT_SCHEMA = StructType(
-    [
-        StructField("schema_version", IntegerType()),
-        StructField("event_id", StringType()),
-        StructField("event_time", StringType()),
-        StructField("crawl_date", StringType()),
-        StructField("crawl_time", StringType()),
-        StructField("platform_id", StringType()),
-        StructField("platform_name", StringType()),
-        StructField("title", StringType()),
-        StructField("url", StringType()),
-        StructField("mobile_url", StringType()),
-        StructField("rank", IntegerType()),
-        StructField("source", StringType()),
-        StructField(
-            "sentiment",
-            StructType(
-                [
-                    StructField("label", StringType()),
-                    StructField("score", DoubleType()),
-                    StructField("method", StringType()),
-                ]
-            ),
-        ),
-        StructField("tokens", ArrayType(StringType())),
-        StructField("ingest_ts", StringType()),
-    ]
-)
+from bigdata.common.spark_schema import EVENT_SCHEMA
 
 
 def build_parser() -> argparse.ArgumentParser:

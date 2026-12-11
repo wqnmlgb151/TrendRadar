@@ -131,7 +131,7 @@ beeline -u jdbc:hive2://localhost:10000 -e "show databases;"
 | 1 | Producer / 情感 / 分词 / 回放 | 已完成（VM Kafka 端到端已验证） |
 | 2 | Hadoop / YARN / Kafka / Hive / MySQL 安装 | 已完成（2026-12-11） |
 | 3 | ODS / DWD / DWS | 已完成（2026-12-11） |
-| 4 | 实时窗口分析 | 待开始 |
+| 4 | 实时窗口分析 | 已完成一次性验证（2026-12-11），常驻待补 |
 | 5 | 批处理与 MLlib | 待开始 |
 | 6 | FastAPI + ECharts | 待开始 |
 | 7 | 联调与报告 | 待开始 |
