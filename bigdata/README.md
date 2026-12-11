@@ -6,7 +6,7 @@
 TrendRadar → SQLite → Producer → Kafka → HDFS → Hive → Spark → MySQL → FastAPI + ECharts
 ```
 
-当前状态：**Phase 4 已完成一次性验证**。已具备事件契约、Producer、历史回放、Hive ODS/DWD/DWS、5 分钟实时热词/情感窗口与 MySQL sink；批处理、MLlib 与大屏按计划继续。
+当前状态：**Phase 5 已完成**。已具备事件契约、Producer、历史回放、Hive ODS/DWD/DWS、实时热词/情感窗口、ADS 报表与 KMeans/LDA；大屏服务按计划继续。
 
 ## 目录
 
@@ -48,6 +48,9 @@ bash infra/scripts/run_batch.sh 2025-12-27    # ODS → DWD → DWS
 # VM 实时窗口（Phase 4）
 bash infra/scripts/run_realtime.sh --once     # 处理当前数据后退出
 bash infra/scripts/run_realtime.sh            # 持续运行
+
+# VM ADS + MLlib（Phase 5）
+bash infra/scripts/run_ads.sh 2025-12-27
 ```
 
 ## 配置方式
