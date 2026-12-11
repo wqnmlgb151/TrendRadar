@@ -1,88 +1,104 @@
-<div align="center" id="trendradar">
-
-<a href="https://github.com/sansan0/TrendRadar" title="TrendRadar">
-  <img src="/_image/banner.webp" alt="TrendRadar Banner" width="80%">
-</a>
-
-最快<strong>30秒</strong>部署的热点助手 —— 告别无效刷屏，只看真正关心的新闻资讯
-
-<a href="https://trendradar.sandev.cc/zh/" title="TrendRadar 官方网站"><strong>🌐 官方网站</strong></a> · <a href="https://trendradar.sandev.cc/zh/docs/quick-start/" title="TrendRadar 官网文档"><strong>📖 官网文档</strong></a> · <a href="https://trendradar.sandev.cc/zh/docs/self-hosted-sources/" title="AI 自建热榜数据源"><strong>AI 自建热榜数据源</strong></a>
-
-
-
-[![GitHub Stars](https://img.shields.io/github/stars/sansan0/TrendRadar?style=flat-square&logo=github&color=yellow)](https://github.com/sansan0/TrendRadar/stargazers)
-[![GitHub Forks](https://img.shields.io/github/forks/sansan0/TrendRadar?style=flat-square&logo=github&color=blue)](https://github.com/sansan0/TrendRadar/network/members)
-[![License](https://img.shields.io/badge/license-GPL--3.0-blue.svg?style=flat-square)](LICENSE)
-[![Version](https://img.shields.io/badge/version-v6.12.0-blue.svg)](https://github.com/sansan0/TrendRadar)
-[![MCP](https://img.shields.io/badge/MCP-v4.2.0-green.svg)](https://github.com/sansan0/TrendRadar)
-[![Docker Pulls](https://img.shields.io/docker/pulls/wantcat/trendradar?style=flat-square&logo=docker&logoColor=white&label=TrendRadar%20Pulls&color=2496ED)](https://hub.docker.com/r/wantcat/trendradar)
-[![Docker Pulls](https://img.shields.io/docker/pulls/wantcat/trendradar-mcp?style=flat-square&logo=docker&logoColor=white&label=MCP%20Pulls&color=2496ED)](https://hub.docker.com/r/wantcat/trendradar-mcp)
-[![RSS](https://img.shields.io/badge/RSS-订阅源支持-orange.svg?style=flat-square&logo=rss&logoColor=white)](#rss-订阅源支持v450-新增)
-[![联网搜索](https://img.shields.io/badge/联网搜索-定向主题追踪-F59E0B.svg?style=flat-square)](#联网搜索支持v6120-新增)
-[![AI翻译](https://img.shields.io/badge/AI-多语言推送-purple.svg?style=flat-square)](#ai-多语言翻译v520-新增)
-[![MCP Support](https://img.shields.io/badge/MCP-AI分析支持-FF6B6B?style=flat-square&logo=ai&logoColor=white)](#-mcp-客户端)
-[![AI分析推送](https://img.shields.io/badge/AI-分析推送-FF6B6B?style=flat-square&logo=openai&logoColor=white)](#ai-分析推送v500-新增)
-[![AI智能筛选](https://img.shields.io/badge/AI-智能筛选新闻-9B59B6?style=flat-square&logo=openai&logoColor=white)](#ai-智能筛选新闻v650-新增)
-
-[![企业微信通知](https://img.shields.io/badge/企业微信-通知-00D4AA?style=flat-square)](https://work.weixin.qq.com/)
-[![个人微信通知](https://img.shields.io/badge/个人微信-通知-00D4AA?style=flat-square)](https://weixin.qq.com/)
-[![Telegram通知](https://img.shields.io/badge/Telegram-通知-00D4AA?style=flat-square)](https://telegram.org/)
-[![dingtalk通知](https://img.shields.io/badge/钉钉-通知-00D4AA?style=flat-square)](#)
-[![飞书通知](https://img.shields.io/badge/飞书-通知-00D4AA?style=flat-square)](https://www.feishu.cn/)
-[![邮件通知](https://img.shields.io/badge/Email-通知-00D4AA?style=flat-square)](#)
-[![ntfy通知](https://img.shields.io/badge/ntfy-通知-00D4AA?style=flat-square)](https://github.com/binwiederhier/ntfy)
-[![Bark通知](https://img.shields.io/badge/Bark-通知-00D4AA?style=flat-square)](https://github.com/Finb/Bark)
-[![Slack通知](https://img.shields.io/badge/Slack-通知-00D4AA?style=flat-square)](https://slack.com/)
-[![通用Webhook](https://img.shields.io/badge/通用-Webhook-607D8B?style=flat-square&logo=webhook&logoColor=white)](#)
-
-
-[![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-自动化-2088FF?style=flat-square&logo=github-actions&logoColor=white)](#-快速开始)
-[![GitHub Pages](https://img.shields.io/badge/GitHub_Pages-部署-4285F4?style=flat-square&logo=github&logoColor=white)](https://sansan0.github.io/TrendRadar)
-[![Docker](https://img.shields.io/badge/Docker-部署-2496ED?style=flat-square&logo=docker&logoColor=white)](#6-docker-部署)
-[![本地部署](https://img.shields.io/badge/本地-部署-28A745?style=flat-square&logo=python&logoColor=white)](#local-deploy)
-[![Cloudflare Pages](https://img.shields.io/badge/Cloudflare_Pages-部署-F38020?style=flat-square&logo=cloudflare&logoColor=white)](#cloudflare-deploy)
-
-</div>
-
 <div align="center">
+
+# 热点舆情大数据分析平台
+
+面向热榜舆情的批流一体数据平台：多源采集、Kafka 缓冲、HDFS/Hive 数仓、Spark 批流处理、MySQL 服务库、FastAPI + ECharts 大屏。
 
 **中文** | **[English](README-EN.md)**
 
 </div>
 
-> 本项目以轻量，易部署为目标
+## 项目简介
 
-<br>
+本项目基于 TrendRadar 的多源采集能力，构建从数据接入到可视化的完整链路。采集侧把热榜事件标准化后写入 Kafka；批处理侧完成 ODS/DWD/DWS 分层、ADS 报表与 MLlib 挖掘；流处理侧提供 5 分钟窗口热词、情感统计和可点击新闻流；服务侧通过 FastAPI 查询 MySQL，并由 ECharts 大屏展示。
+
+## 核心能力
+
+- **多源采集**：热榜、RSS、联网搜索统一转换为事件契约。
+- **实时新闻流**：单条热点展示，标题可直接跳转原文，支持平台、情感、关键词筛选。
+- **实时窗口**：5 分钟窗口、1 分钟滑动、10 分钟水位线，产出热词与情感统计。
+- **离线数仓**：ODS / DWD / DWS / ADS 分层，Parquet + Hive 外部表。
+- **报表与挖掘**：平台活跃度、关键词 TopN、情感趋势、KMeans 聚类、LDA 主题。
+- **可视化**：FastAPI 查询服务 + ECharts 大屏，10 秒轮询、页面时钟 1 秒刷新。
+- **运维**：systemd 常驻服务、定时抓取、批量调度、HDFS checkpoint。
+
+## 系统架构
+
+```text
+TrendRadar（多源采集）
+        ↓
+     Producer
+        ↓
+      Kafka
+   ┌────┴─────────────┐
+   ↓                  ↓
+Spark ODS 入库     Spark Streaming
+   ↓                  ↓
+HDFS / Hive         实时窗口 + 新闻流
+ODS → DWD → DWS           ↓
+   ↓                    MySQL
+Spark SQL / MLlib         ↓
+   ↓                  FastAPI
+ADS → MySQL ───────→ ECharts 大屏
+```
+
+## 技术栈
+
+| 层 | 组件 | 说明 |
+|----|------|------|
+| 接入 | TrendRadar + Producer | 热榜/RSS/搜索 → 统一事件 |
+| 消息 | Kafka 3.7（KRaft） | 解耦、缓冲、可回放 |
+| 存储 | HDFS 3.3 + Hive 3.1 | ODS/DWD/DWS/ADS、外部表 |
+| 计算 | Spark 3.5 | Structured Streaming + SQL + MLlib |
+| 服务 | MySQL 8 + FastAPI | 实时表、ADS 镜像、查询 API |
+| 展示 | ECharts | 单页大屏、本地静态资源 |
+
+## 快速开始
+
+```bash
+# 本机安装可选依赖
+uv sync --extra bigdata
+
+# 环境体检
+uv run python -m bigdata.tools.doctor --profile medium-20g
+
+# 本机事件干跑
+uv run python -m bigdata.ingest.producer --db output/news/2025-12-27.db --sink dry-run
+```
+
+VM 集群部署、服务启停与数据节奏见 [`docs/bigdata/runbook.md`](docs/bigdata/runbook.md)。
+
+## 目录结构
+
+```text
+bigdata/        # 采集接入、数仓、流处理、批处理/MLlib、FastAPI/ECharts
+infra/          # Hadoop/Hive/Spark/Kafka/MySQL 配置、systemd、资源档位
+docs/bigdata/   # 架构、事件契约、实测结果、运维手册、答辩 PPT
+config/         # TrendRadar 原有配置
+trendradar/     # TrendRadar 原有应用层
+```
+
+## 文档
+
+- [系统架构与数据流](docs/bigdata/architecture.md)
+- [实测结果与复现](docs/bigdata/results.md)
+- [运维手册](docs/bigdata/runbook.md)
+- [单文件答辩 PPT](docs/bigdata/defense.html)
+
+## 版本
+
+- `master`：工程项目展示分支。
+- 里程碑标签：`bigdata-v0.1-scaffold` → `bigdata-v1.4.0`。
+
+## 许可证与归属
+
+本项目遵循 GPL-3.0，基于 [sansan0/TrendRadar](https://github.com/sansan0/TrendRadar) 的应用层扩展。大数据链路不修改 TrendRadar 原有采集、报告与推送逻辑。
 
 ---
 
-## 🎓 大数据课程作业：热点舆情分析平台（本仓库展示版）
+## TrendRadar 原项目文档
 
-本仓库同时作为**大数据课程作业展示**，在 TrendRadar 原有「多源采集 + 报告/推送」应用层之外，补了一条标准批流一体流水线：
-
-```text
-TrendRadar → Producer → Kafka → HDFS / Hive (ODS/DWD/DWS)
-                              ├─ Spark Structured Streaming → MySQL 实时表
-                              └─ Spark SQL / MLlib → ADS → MySQL
-                                                        ↓
-                                              FastAPI + ECharts 大屏
-```
-
-- **六人分工**：A 采集接入、B 分布式存储与运维、C 数仓分层、D 流处理、E 批处理与挖掘、F 可视化与集成。
-- **实测数据**：5,598 条真实热榜事件；ODS/DWD 5,598；DWS 平台 230 / 关键词 29,427 / 情感 541；实时热词 15 万+ 行；ADS 平台 11 / 关键词 50 / 情感 63；KMeans k=4、LDA k=5。
-- **实时新闻流**：大屏展示单条热点，标题可直接跳转原文，10 秒自动刷新。
-- **展示入口**：
-  - 架构与数据流：[`docs/bigdata/architecture.md`](docs/bigdata/architecture.md)
-  - 实测结果与复现：[`docs/bigdata/results.md`](docs/bigdata/results.md)
-  - 运维手册：[`docs/bigdata/runbook.md`](docs/bigdata/runbook.md)
-  - 单文件答辩 PPT：[`docs/bigdata/defense.html`](docs/bigdata/defense.html)（纯静态、可离线打开）
-  - 六份成员报告：[`docs/bigdata/members/`](docs/bigdata/members/)
-- **代码位置**：`bigdata/`（Producer、数仓、流处理、批处理/MLlib、FastAPI/ECharts）、`infra/`（Hadoop/Hive/Spark/Kafka/MySQL 配置与 systemd）。
-- **里程碑标签**：`bigdata-v1.3-ui`（`master` 为展示分支）。
-
-> 大数据扩展不修改 TrendRadar 原生采集、报告与推送逻辑；原有功能说明见下方 README。
-
-<br>
+> 以下保留 TrendRadar 原有功能、部署与配置说明。
 
 ## 📑 快速导航
 

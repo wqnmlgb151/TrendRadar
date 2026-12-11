@@ -1,87 +1,99 @@
-<div align="center" id="trendradar">
-
-<a href="https://github.com/sansan0/TrendRadar" title="TrendRadar">
-  <img src="/_image/banner.webp" alt="TrendRadar Banner" width="80%">
-</a>
-
-Deploy in <strong>30 seconds</strong> — Say goodbye to endless scrolling, only see the news you truly care about
-
-<a href="https://trendradar.sandev.cc/en/" title="TrendRadar Official Website"><strong>🌐 Official Website</strong></a> · <a href="https://trendradar.sandev.cc/en/docs/quick-start/" title="TrendRadar Docs"><strong>📖 Documentation</strong></a> · <a href="https://trendradar.sandev.cc/en/docs/self-hosted-sources/" title="Self-hosted news sources with AI"><strong>AI Self-Hosted Sources</strong></a>
-
-
-[![GitHub Stars](https://img.shields.io/github/stars/sansan0/TrendRadar?style=flat-square&logo=github&color=yellow)](https://github.com/sansan0/TrendRadar/stargazers)
-[![GitHub Forks](https://img.shields.io/github/forks/sansan0/TrendRadar?style=flat-square&logo=github&color=blue)](https://github.com/sansan0/TrendRadar/network/members)
-[![License](https://img.shields.io/badge/license-GPL--3.0-blue.svg?style=flat-square)](LICENSE)
-[![Version](https://img.shields.io/badge/version-v6.12.0-blue.svg)](https://github.com/sansan0/TrendRadar)
-[![MCP](https://img.shields.io/badge/MCP-v4.2.0-green.svg)](https://github.com/sansan0/TrendRadar)
-[![Docker Pulls](https://img.shields.io/docker/pulls/wantcat/trendradar?style=flat-square&logo=docker&logoColor=white&label=TrendRadar%20Pulls&color=2496ED)](https://hub.docker.com/r/wantcat/trendradar)
-[![Docker Pulls](https://img.shields.io/docker/pulls/wantcat/trendradar-mcp?style=flat-square&logo=docker&logoColor=white&label=MCP%20Pulls&color=2496ED)](https://hub.docker.com/r/wantcat/trendradar-mcp)
-[![RSS](https://img.shields.io/badge/RSS-Feed_Support-orange.svg?style=flat-square&logo=rss&logoColor=white)](#rss-feed-support-v450-new)
-[![Web Search](https://img.shields.io/badge/Web_Search-Scheduled_Tracking-F59E0B.svg?style=flat-square)](#web-search-support-v6120-new)
-[![AI Translation](https://img.shields.io/badge/AI-Multi--Language-purple.svg?style=flat-square)](#ai-multi-language-translation-v520-new)
-[![MCP Support](https://img.shields.io/badge/MCP-AI_Analysis-FF6B6B?style=flat-square&logo=ai&logoColor=white)](#-mcp-clients)
-[![AI Analysis Push](https://img.shields.io/badge/AI-Analysis_Push-FF6B6B?style=flat-square&logo=openai&logoColor=white)](#ai-analysis-push-v500-new)
-[![AI Smart Filter](https://img.shields.io/badge/AI-Smart_News_Filter-9B59B6?style=flat-square&logo=openai&logoColor=white)](#ai-smart-news-filtering-v650-new)
-
-[![WeWork](https://img.shields.io/badge/WeWork-Notification-00D4AA?style=flat-square)](https://work.weixin.qq.com/)
-[![WeChat](https://img.shields.io/badge/WeChat-Notification-00D4AA?style=flat-square)](https://weixin.qq.com/)
-[![Telegram](https://img.shields.io/badge/Telegram-Notification-00D4AA?style=flat-square)](https://telegram.org/)
-[![DingTalk](https://img.shields.io/badge/DingTalk-Notification-00D4AA?style=flat-square)](#)
-[![Feishu](https://img.shields.io/badge/Feishu-Notification-00D4AA?style=flat-square)](https://www.feishu.cn/)
-[![Email](https://img.shields.io/badge/Email-Notification-00D4AA?style=flat-square)](#)
-[![ntfy](https://img.shields.io/badge/ntfy-Notification-00D4AA?style=flat-square)](https://github.com/binwiederhier/ntfy)
-[![Bark](https://img.shields.io/badge/Bark-Notification-00D4AA?style=flat-square)](https://github.com/Finb/Bark)
-[![Slack](https://img.shields.io/badge/Slack-Notification-00D4AA?style=flat-square)](https://slack.com/)
-[![Generic Webhook](https://img.shields.io/badge/Generic-Webhook-607D8B?style=flat-square&logo=webhook&logoColor=white)](#)
-
-
-[![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-Automation-2088FF?style=flat-square&logo=github-actions&logoColor=white)](#-quick-start)
-[![GitHub Pages](https://img.shields.io/badge/GitHub_Pages-Deployment-4285F4?style=flat-square&logo=github&logoColor=white)](https://sansan0.github.io/TrendRadar)
-[![Docker](https://img.shields.io/badge/Docker-Deployment-2496ED?style=flat-square&logo=docker&logoColor=white)](#6-docker-deployment)
-[![Local Deploy](https://img.shields.io/badge/Local-Deployment-28A745?style=flat-square&logo=python&logoColor=white)](#local-deploy)
-[![Cloudflare Pages](https://img.shields.io/badge/Cloudflare_Pages-Deployment-F38020?style=flat-square&logo=cloudflare&logoColor=white)](#cloudflare-deploy)
-
-</div>
-
 <div align="center">
+
+# Hot-Opinion Big Data Analytics Platform
+
+A batch + streaming data platform for trending news: multi-source collection, Kafka buffering, HDFS/Hive warehouse, Spark batch/stream processing, MySQL serving, FastAPI + ECharts dashboard.
 
 **[中文](README.md)** | **English**
 
 </div>
 
-> This project is designed to be lightweight and easy to deploy
+## Overview
 
-<br>
+Built on TrendRadar's multi-source collection layer, this project implements an end-to-end data pipeline. The ingestion layer normalizes hot-list events into Kafka; the batch layer builds ODS/DWD/DWS layers, ADS reports and MLlib models; the streaming layer provides 5-minute hot-word and sentiment windows plus a clickable news feed; the serving layer queries MySQL through FastAPI and renders the dashboard with ECharts.
+
+## Capabilities
+
+- **Multi-source ingestion**: hot lists, RSS, and web search normalized into one event contract.
+- **Realtime news feed**: individual stories with direct links to the original articles, filterable by platform, sentiment, and keyword.
+- **Realtime windows**: 5-minute windows, 1-minute slide, 10-minute watermark.
+- **Warehouse layering**: ODS / DWD / DWS / ADS with Parquet and Hive external tables.
+- **Reports and mining**: platform activity, keyword TopN, sentiment trend, KMeans, LDA.
+- **Dashboard**: FastAPI + ECharts, 10-second polling and a 1-second page clock.
+- **Operations**: systemd services, scheduled crawl, hourly batch, HDFS checkpoints.
+
+## Architecture
+
+```text
+TrendRadar (multi-source)
+        ↓
+     Producer
+        ↓
+      Kafka
+   ┌────┴─────────────┐
+   ↓                  ↓
+Spark ODS ingest   Spark Streaming
+   ↓                  ↓
+HDFS / Hive         realtime windows + news feed
+ODS → DWD → DWS           ↓
+   ↓                    MySQL
+Spark SQL / MLlib         ↓
+   ↓                  FastAPI
+ADS → MySQL ───────→ ECharts dashboard
+```
+
+## Stack
+
+| Layer | Component | Purpose |
+|-------|-----------|---------|
+| Ingestion | TrendRadar + Producer | Normalize source data into events |
+| Messaging | Kafka 3.7 (KRaft) | Decoupling, buffering, replay |
+| Storage | HDFS 3.3 + Hive 3.1 | ODS/DWD/DWS/ADS external tables |
+| Compute | Spark 3.5 | Structured Streaming + SQL + MLlib |
+| Serving | MySQL 8 + FastAPI | Realtime tables, ADS mirror, query API |
+| UI | ECharts | Single-page dashboard with local assets |
+
+## Quick Start
+
+```bash
+uv sync --extra bigdata
+uv run python -m bigdata.tools.doctor --profile medium-20g
+uv run python -m bigdata.ingest.producer --db output/news/2025-12-27.db --sink dry-run
+```
+
+For VM deployment, services, and data cadence, see [`docs/bigdata/runbook.md`](docs/bigdata/runbook.md).
+
+## Repository Layout
+
+```text
+bigdata/        # ingestion, warehouse, streaming, batch/MLlib, FastAPI/ECharts
+infra/          # Hadoop/Hive/Spark/Kafka/MySQL configs, systemd, profiles
+docs/bigdata/   # architecture, event contract, results, runbook, defense slides
+config/         # TrendRadar configuration
+trendradar/     # TrendRadar application layer
+```
+
+## Documentation
+
+- [Architecture and data flow](docs/bigdata/architecture.md)
+- [Measured results and reproduction](docs/bigdata/results.md)
+- [Runbook](docs/bigdata/runbook.md)
+- [Single-file defense slides](docs/bigdata/defense.html)
+
+## Versions
+
+- `master`: engineering showcase branch.
+- Milestone tags: `bigdata-v0.1-scaffold` → `bigdata-v1.4.0`.
+
+## License and Attribution
+
+GPL-3.0. Built on the application layer of [sansan0/TrendRadar](https://github.com/sansan0/TrendRadar). The big-data pipeline does not modify TrendRadar's original collection, reporting, or notification logic.
 
 ---
 
-## 🎓 Big Data Course Project: Hot-Opinion Analytics Platform
+## TrendRadar Original Documentation
 
-This repository is also used as a **big data course project showcase**. It keeps TrendRadar's application layer (multi-source collection, reports, notifications) and adds a batch + streaming pipeline:
-
-```text
-TrendRadar → Producer → Kafka → HDFS / Hive (ODS/DWD/DWS)
-                              ├─ Spark Structured Streaming → MySQL realtime tables
-                              └─ Spark SQL / MLlib → ADS → MySQL
-                                                        ↓
-                                              FastAPI + ECharts dashboard
-```
-
-- **Six roles**: A ingestion, B storage/ops, C warehouse layers, D streaming, E batch/MLlib, F visualization/integration.
-- **Measured results**: 5,598 real hot-list events; ODS/DWD 5,598; DWS platform 230 / keyword 29,427 / sentiment 541; realtime hotword 150k+ rows; ADS platform 11 / keyword 50 / sentiment 63; KMeans k=4 and LDA k=5.
-- **Realtime news feed**: clickable titles jump to the original articles; the dashboard refreshes every 10 seconds.
-- **Docs**:
-  - Architecture: [`docs/bigdata/architecture.md`](docs/bigdata/architecture.md)
-  - Results & reproduction: [`docs/bigdata/results.md`](docs/bigdata/results.md)
-  - Runbook: [`docs/bigdata/runbook.md`](docs/bigdata/runbook.md)
-  - Single-file defense slides: [`docs/bigdata/defense.html`](docs/bigdata/defense.html)
-  - Six member reports: [`docs/bigdata/members/`](docs/bigdata/members/)
-- **Code**: `bigdata/` (producer, warehouse, streaming, batch/MLlib, FastAPI/ECharts) and `infra/` (Hadoop/Hive/Spark/Kafka/MySQL configs and systemd).
-- **Milestone tag**: `bigdata-v1.3-ui` (`master` is the showcase branch).
-
-> The extension does not modify TrendRadar's original collection, reporting, or notification logic.
-
-<br>
+> The original TrendRadar features, deployment, and configuration docs follow.
 
 ## 📑 Quick Navigation
 
