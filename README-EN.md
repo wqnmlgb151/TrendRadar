@@ -77,7 +77,7 @@ TrendRadar → Producer → Kafka → HDFS / Hive (ODS/DWD/DWS)
   - Single-file defense slides: [`docs/bigdata/defense.html`](docs/bigdata/defense.html)
   - Six member reports: [`docs/bigdata/members/`](docs/bigdata/members/)
 - **Code**: `bigdata/` (producer, warehouse, streaming, batch/MLlib, FastAPI/ECharts) and `infra/` (Hadoop/Hive/Spark/Kafka/MySQL configs and systemd).
-- **Milestone tag**: `bigdata-v1.2-showcase` (`master` is the showcase branch).
+- **Milestone tag**: `bigdata-v1.3-ui` (`master` is the showcase branch).
 
 > The extension does not modify TrendRadar's original collection, reporting, or notification logic.
 

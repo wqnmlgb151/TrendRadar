@@ -452,10 +452,10 @@
             <li>FastAPI 9 个接口：健康、实时新闻流/热词/情感/平台、离线报表</li>
             <li>实时新闻流：标题可点击原文，支持平台/情感/关键词筛选</li>
             <li>ECharts 单页，本地静态资源，10 秒轮询</li>
-            <li>KPI、热词、情感堆叠、平台活跃度、情感趋势、主题表</li>
+            <li>KPI、热词、平台、关键词、情感趋势、主题表</li>
             <li>保留 TrendRadar 原生报告与推送入口</li>
           </ul>
-          <div class="note">演示地址：<b class="accent">http://192.168.147.154:8000/</b><br />截图对应初始 5598 条事件；后续真实抓取已使最新窗口推进到 16:59。</div>
+          <div class="note">演示地址：<b class="accent">http://192.168.147.154:8000/</b><br />截图对应自动抓取后的大屏；实时新闻流可直接跳原文。</div>
         </div>
       </div>
     </section>
@@ -544,7 +544,7 @@
       <div class="kpi-line">
         <span class="pill">演示：http://192.168.147.154:8000/</span>
         <span class="pill">仓库：feature/bigdata-platform</span>
-        <span class="pill">tag：bigdata-v1.2-showcase</span>
+        <span class="pill">tag：bigdata-v1.3-ui</span>
       </div>
       <div class="slide-footer">问题与讨论 · <span id="defense-date-footer">2026-12-11</span></div>
     </section>
@@ -605,7 +605,7 @@
     const match = location.hash.match(/^#slide-(\d+)$/);
     if (match) index = Math.min(slides.length - 1, Math.max(0, Number(match[1]) - 1));
     render();
-  
+
     (() => {
       const now = new Date();
       const text = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;

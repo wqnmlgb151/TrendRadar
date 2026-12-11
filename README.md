@@ -78,7 +78,7 @@ TrendRadar → Producer → Kafka → HDFS / Hive (ODS/DWD/DWS)
   - 单文件答辩 PPT：[`docs/bigdata/defense.html`](docs/bigdata/defense.html)（纯静态、可离线打开）
   - 六份成员报告：[`docs/bigdata/members/`](docs/bigdata/members/)
 - **代码位置**：`bigdata/`（Producer、数仓、流处理、批处理/MLlib、FastAPI/ECharts）、`infra/`（Hadoop/Hive/Spark/Kafka/MySQL 配置与 systemd）。
-- **里程碑标签**：`bigdata-v1.2-showcase`（`master` 为展示分支）。
+- **里程碑标签**：`bigdata-v1.3-ui`（`master` 为展示分支）。
 
 > 大数据扩展不修改 TrendRadar 原生采集、报告与推送逻辑；原有功能说明见下方 README。
 
