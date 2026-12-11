@@ -6,7 +6,7 @@
 TrendRadar → SQLite → Producer → Kafka → HDFS → Hive → Spark → MySQL → FastAPI + ECharts
 ```
 
-当前状态：**Phase 5 已完成**。已具备事件契约、Producer、历史回放、Hive ODS/DWD/DWS、实时热词/情感窗口、ADS 报表与 KMeans/LDA；大屏服务按计划继续。
+当前状态：**Phase 6 已完成**。已具备事件契约、Producer、历史回放、Hive ODS/DWD/DWS、实时热词/情感窗口、ADS 报表、KMeans/LDA，以及 FastAPI + ECharts 大屏（`:8000`）。
 
 ## 目录
 
@@ -51,6 +51,9 @@ bash infra/scripts/run_realtime.sh            # 持续运行
 
 # VM ADS + MLlib（Phase 5）
 bash infra/scripts/run_ads.sh 2025-12-27
+
+# VM API + 大屏（Phase 6）
+bash infra/scripts/run_api.sh     # http://<VM_IP>:8000/
 ```
 
 ## 配置方式

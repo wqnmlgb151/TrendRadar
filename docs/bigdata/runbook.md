@@ -85,6 +85,10 @@ kafka-consumer-groups.sh --bootstrap-server localhost:9092 --describe --group re
 spark-sql -e "show databases;"
 # 若启用 HiveServer2
 beeline -u jdbc:hive2://localhost:10000 -e "show databases;"
+
+# API / 大屏
+systemctl status trendradar-api
+curl -s http://localhost:8000/api/health
 ```
 
 ## 5.1 已实测（2026-12-11）
@@ -99,8 +103,9 @@ beeline -u jdbc:hive2://localhost:10000 -e "show databases;"
 | Producer | 5598 条事件写入 `trendradar.news.raw`，offset 合计 5598 |
 | 测试 | 37 个 bigdata 单元测试通过 |
 | 健康检查 | `infra/scripts/healthcheck.sh` 全部 OK |
+| 大屏 API | `:8000`，health 返回 152850 / 2830 / 11 / 9；浏览器渲染正常 |
 
-服务单元：`hadoop-namenode`、`hadoop-datanode`、`hadoop-datanode2`、`yarn-resourcemanager`、`yarn-nodemanager`、`hive-metastore`、`kafka`、`mysql`。
+服务单元：`hadoop-namenode`、`hadoop-datanode`、`hadoop-datanode2`、`yarn-resourcemanager`、`yarn-nodemanager`、`hive-metastore`、`kafka`、`mysql`、`trendradar-api`。
 
 ## 6. 故障排查
 
@@ -133,5 +138,5 @@ beeline -u jdbc:hive2://localhost:10000 -e "show databases;"
 | 3 | ODS / DWD / DWS | 已完成（2026-12-11） |
 | 4 | 实时窗口分析 | 已完成一次性验证（2026-12-11），常驻待补 |
 | 5 | 批处理与 MLlib | 已完成（2026-12-11） |
-| 6 | FastAPI + ECharts | 待开始 |
+| 6 | FastAPI + ECharts | 已完成（2026-12-11），实时作业常驻待补 |
 | 7 | 联调与报告 | 待开始 |

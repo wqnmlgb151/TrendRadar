@@ -1,0 +1,17 @@
+[Unit]
+Description=TrendRadar BigData API + Dashboard
+After=network-online.target mysql.service
+Wants=network-online.target mysql.service
+
+[Service]
+Type=simple
+User=ubuntu
+Group=ubuntu
+Environment=API_PORT=8000
+ExecStart=/opt/trendradar/infra/scripts/run_api.sh
+Restart=on-failure
+RestartSec=5
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target

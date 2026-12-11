@@ -162,7 +162,7 @@ load_config() → AppContext → Scheduler.resolve()
 - **模块分工**：`ingest/`（A 采集接入）、`warehouse/`（C 数仓）、`streaming/`（D 实时）、`batch/`（E 批处理与 MLlib）、`serving/`（F API/大屏）、`tools/`（回放、体检）。
 - **报告提纲**：`docs/bigdata/members/member-{a..f}.md`；架构与数据流见 `docs/bigdata/architecture.md`。
 - **依赖边界**：`bigdata.common` 与 `bigdata.tools.doctor` 必须能在未安装 Spark/Kafka 依赖时导入；重依赖在 Phase 1 以可选依赖组引入。
-- **当前阶段**：Phase 0～5 已完成（Phase 4 为一次性验证）。VM 上已跑通全链路：5598 条事件 → ODS/DWD/DWS；5 分钟窗口热词/情感 → MySQL；ADS 报表（平台 11 / 关键词 50 / 情感 63）+ KMeans（k=4）+ LDA（k=5）已落 Hive 并镜像 MySQL。下一步 Phase 6：FastAPI + ECharts 大屏。
+- **当前阶段**：Phase 0～6 已完成（Phase 4 为一次性验证，Phase 6 已浏览器实测）。VM 上全链路：5598 条事件 → ODS/DWD/DWS；实时热词/情感 → MySQL；ADS 报表 + KMeans/LDA → Hive/MySQL；FastAPI + ECharts 大屏在 `:8000`。下一步 Phase 7：实时作业常驻、端到端演示与报告素材。
 
 ## 关键约定
 
