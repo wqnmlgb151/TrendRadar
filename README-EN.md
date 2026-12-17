@@ -78,6 +78,7 @@ trendradar/     # TrendRadar application layer
 - [Architecture and data flow](docs/bigdata/architecture.md)
 - [Measured results and reproduction](docs/bigdata/results.md)
 - [End-to-end process and principles (Chinese)](docs/bigdata/full-process.md)
+- [Data flow explained for beginners (Chinese)](docs/bigdata/data-flow-explained.md)
 - [Runbook](docs/bigdata/runbook.md)
 - [Single-file defense slides](docs/bigdata/defense.html)
 

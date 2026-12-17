@@ -84,6 +84,7 @@ trendradar/     # TrendRadar 原有应用层
 - [实测结果与复现](docs/bigdata/results.md)
 - [运维手册](docs/bigdata/runbook.md)
 - [全流程拆解与原理分析](docs/bigdata/full-process.md)
+- [数据全流程零基础讲解](docs/bigdata/data-flow-explained.md)
 - [单文件答辩 PPT](docs/bigdata/defense.html)
 
 ## 版本
