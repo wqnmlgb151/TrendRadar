@@ -243,28 +243,59 @@ def realtime_platforms(
 def realtime_sentiment_trend(
     minutes: int = Query(30, ge=5, le=240),
 ) -> Dict[str, Any]:
+    """按热点报道/首次获取时间统计情感趋势。
+
+    同一平台下同一热点（优先 URL，缺失时用标题）取最早的 event_time 作为
+    报道时间，只统计每个热点的首次出现，不再按采集窗口重复累计。
+    """
     settings = Settings.from_env()
     rows = query(
         """
-        SELECT window_end, sentiment_label, SUM(event_count) AS event_count
-        FROM rt_sentiment_window
-        WHERE window_end > (SELECT MAX(window_end) FROM rt_sentiment_window) - INTERVAL %s MINUTE
-          AND MOD(MINUTE(window_end), 5) = 0
-        GROUP BY window_end, sentiment_label
-        ORDER BY window_end, sentiment_label
+        WITH first_seen AS (
+          SELECT event_time AS report_time,
+                 sentiment_label,
+                 ROW_NUMBER() OVER (
+                   PARTITION BY platform_id,
+                     COALESCE(NULLIF(url, ''), NULLIF(mobile_url, ''), title)
+                   ORDER BY event_time ASC, ingest_ts ASC
+                 ) AS rn
+          FROM rt_news_feed
+        )
+        SELECT report_time, sentiment_label, COUNT(*) AS event_count
+        FROM first_seen
+        WHERE rn = 1
+          AND report_time > (
+            SELECT MAX(report_time) FROM first_seen WHERE rn = 1
+          ) - INTERVAL %s MINUTE
+        GROUP BY report_time, sentiment_label
+        ORDER BY report_time, sentiment_label
         """,
         (minutes,),
         settings,
     )
     window = query_one(
-        "SELECT MAX(window_end) - INTERVAL %s MINUTE AS start_ts, "
-        "MAX(window_end) AS end_ts FROM rt_sentiment_window",
+        """
+        WITH first_seen AS (
+          SELECT event_time AS report_time,
+                 ROW_NUMBER() OVER (
+                   PARTITION BY platform_id,
+                     COALESCE(NULLIF(url, ''), NULLIF(mobile_url, ''), title)
+                   ORDER BY event_time ASC, ingest_ts ASC
+                 ) AS rn
+          FROM rt_news_feed
+        )
+        SELECT MAX(report_time) - INTERVAL %s MINUTE AS start_ts,
+               MAX(report_time) AS end_ts
+        FROM first_seen
+        WHERE rn = 1
+        """,
         (minutes,),
         settings,
     )
     return {
         "time": generated_at(settings),
         "minutes": minutes,
+        "time_basis": "report_time_first_seen",
         "window": window or {},
         "items": rows,
     }

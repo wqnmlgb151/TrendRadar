@@ -1,6 +1,226 @@
 /* TrendRadar 大数据大屏：10 秒刷新，读取 FastAPI。 */
 const charts = {};
 const THEME_KEY = "trendradar-theme";
+const LANG_KEY = "trendradar-lang";
+let currentLang = "zh";
+
+const I18N = {
+  zh: {
+    title: "TrendRadar · 热点舆情大数据平台",
+    connecting: "连接中…",
+    refreshHint: "数据 10 秒",
+    kpiHot: "实时热词行",
+    kpiSent: "实时情感行",
+    kpiNews: "新闻流行",
+    kpiPlatform: "平台报表行",
+    kpiTopic: "主题聚类行",
+    language: "语言",
+    theme: "主题",
+    themeAria: "主题颜色",
+    themeMidnight: "极夜蓝",
+    themeObsidian: "曜石黑",
+    themeEmerald: "森系绿",
+    themeCrimson: "赤霞红",
+    themePaper: "纸墨浅色",
+    window: "统计窗口",
+    windowAria: "统计窗口",
+    min5: "5 分钟",
+    min15: "15 分钟",
+    min30: "30 分钟",
+    min60: "60 分钟",
+    windowNote: "热词/关键词/平台/趋势共用",
+    newsTitle: "实时新闻流",
+    platformAria: "平台",
+    allPlatforms: "全部平台",
+    sentimentAria: "情感",
+    allSentiments: "全部情感",
+    sentimentPositive: "正面",
+    sentimentNeutral: "中性",
+    sentimentNegative: "负面",
+    searchPlaceholder: "搜索标题，回车过滤",
+    hotwordTitle: (n) => `近 ${n} 分钟热词 Top 20`,
+    keywordTitle: (n) => `近 ${n} 分钟关键词 Top 20`,
+    platformTitle: (n) => `近 ${n} 分钟平台事件数`,
+    trendTitle: (n) => `近 ${n} 分钟情感趋势`,
+    topicTitle: "离线主题聚类（KMeans / LDA）",
+    thMethod: "方法",
+    thCluster: "簇 / 主题",
+    thName: "名称",
+    thNews: "新闻数",
+    thMetric: "指标",
+    footerSource: "数据源：TrendRadar 热榜事件",
+    footerRefresh: "刷新：10 秒",
+    emptyHot: "暂无实时热词",
+    emptyPlatform: "暂无平台报表",
+    emptyKeyword: "暂无关键词报表",
+    emptyTrend: "暂无情感趋势",
+    emptyTopic: "暂无主题聚类",
+    emptyNews: "当前筛选下没有新闻，等待新事件或调整筛选。",
+    statusOk: "实时数据正常",
+    newsError: (m) => `新闻流异常：${m}`,
+    apiError: (m) => `接口异常：${m}`,
+    countdown: (n) => `${n}秒`,
+    sentiment_positive: "正面",
+    sentiment_neutral: "中性",
+    sentiment_negative: "负面",
+    method_kmeans: "KMeans",
+    method_lda: "LDA",
+    platforms: {
+      baidu: "百度热搜",
+      "bilibili-hot-search": "哔哩哔哩热搜",
+      "cls-hot": "财联社热门",
+      douyin: "抖音",
+      ifeng: "凤凰网",
+      thepaper: "澎湃新闻",
+      tieba: "贴吧",
+      toutiao: "今日头条",
+      "wallstreetcn-hot": "华尔街见闻",
+      weibo: "微博",
+      zhihu: "知乎",
+    },
+  },
+  en: {
+    title: "TrendRadar · Hot-Opinion Big Data Platform",
+    connecting: "Connecting…",
+    refreshHint: "Data 10s",
+    kpiHot: "Realtime Hotword Rows",
+    kpiSent: "Realtime Sentiment Rows",
+    kpiNews: "News Feed Rows",
+    kpiPlatform: "Platform Report Rows",
+    kpiTopic: "Topic Cluster Rows",
+    language: "Language",
+    theme: "Theme",
+    themeAria: "Theme color",
+    themeMidnight: "Midnight",
+    themeObsidian: "Obsidian",
+    themeEmerald: "Emerald",
+    themeCrimson: "Crimson",
+    themePaper: "Paper",
+    window: "Window",
+    windowAria: "Statistics window",
+    min5: "5 min",
+    min15: "15 min",
+    min30: "30 min",
+    min60: "60 min",
+    windowNote: "Shared by hotwords / keywords / platforms / trend",
+    newsTitle: "Realtime News Feed",
+    platformAria: "Platform",
+    allPlatforms: "All platforms",
+    sentimentAria: "Sentiment",
+    allSentiments: "All sentiments",
+    sentimentPositive: "Positive",
+    sentimentNeutral: "Neutral",
+    sentimentNegative: "Negative",
+    searchPlaceholder: "Search titles, press Enter",
+    hotwordTitle: (n) => `Top 20 Hotwords · Last ${n} min`,
+    keywordTitle: (n) => `Top 20 Keywords · Last ${n} min`,
+    platformTitle: (n) => `Platform Events · Last ${n} min`,
+    trendTitle: (n) => `Sentiment Trend · Last ${n} min`,
+    topicTitle: "Offline Topic Clustering (KMeans / LDA)",
+    thMethod: "Method",
+    thCluster: "Cluster / Topic",
+    thName: "Name",
+    thNews: "News Count",
+    thMetric: "Metric",
+    footerSource: "Source: TrendRadar hot-list events",
+    footerRefresh: "Refresh: 10s",
+    emptyHot: "No realtime hotwords",
+    emptyPlatform: "No platform report",
+    emptyKeyword: "No keyword report",
+    emptyTrend: "No sentiment trend",
+    emptyTopic: "No topic clusters",
+    emptyNews: "No news matches the current filters. Waiting for new events or adjust filters.",
+    statusOk: "Realtime data OK",
+    newsError: (m) => `News feed error: ${m}`,
+    apiError: (m) => `API error: ${m}`,
+    countdown: (n) => `${n}s`,
+    sentiment_positive: "Positive",
+    sentiment_neutral: "Neutral",
+    sentiment_negative: "Negative",
+    method_kmeans: "KMeans",
+    method_lda: "LDA",
+    platforms: {
+      baidu: "Baidu Hot Search",
+      "bilibili-hot-search": "Bilibili Hot Search",
+      "cls-hot": "CLS Hot",
+      douyin: "Douyin",
+      ifeng: "IFeng",
+      thepaper: "The Paper",
+      tieba: "Tieba",
+      toutiao: "Toutiao",
+      "wallstreetcn-hot": "WallstreetCN",
+      weibo: "Weibo",
+      zhihu: "Zhihu",
+    },
+  },
+};
+
+function tr(key, ...args) {
+  const dict = I18N[currentLang] || I18N.zh;
+  const value = dict[key] ?? I18N.zh[key] ?? key;
+  return typeof value === "function" ? value(...args) : value;
+}
+
+function sentimentLabel(value) {
+  const key = String(value || "neutral");
+  return tr("sentiment_" + key);
+}
+
+function platformLabel(item) {
+  const id = String(item.platform_id || "");
+  const map = (I18N[currentLang] || I18N.zh).platforms || {};
+  return map[id] || item.platform_name || id;
+}
+
+function methodLabel(value) {
+  const key = "method_" + String(value || "");
+  return tr(key);
+}
+
+function applyLanguage(lang) {
+  currentLang = lang === "en" ? "en" : "zh";
+  document.documentElement.lang = currentLang === "zh" ? "zh-CN" : "en";
+  document.documentElement.dataset.lang = currentLang;
+  document.title = tr("title");
+  const select = document.getElementById("langSelect");
+  if (select) select.value = currentLang;
+  try {
+    localStorage.setItem(LANG_KEY, currentLang);
+  } catch (error) {
+    /* 隐私模式下忽略本地存储失败 */
+  }
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    el.textContent = tr(el.dataset.i18n);
+  });
+  document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+    el.setAttribute("placeholder", tr(el.dataset.i18nPlaceholder));
+  });
+  document.querySelectorAll("[data-i18n-aria]").forEach((el) => {
+    el.setAttribute("aria-label", tr(el.dataset.i18nAria));
+  });
+  const topicTitle = document.getElementById("topicTitle");
+  if (topicTitle) topicTitle.textContent = tr("topicTitle");
+  updateWindowTitles(selectedMinutes());
+  updateCountdowns();
+}
+
+function initLanguage() {
+  const select = document.getElementById("langSelect");
+  let saved = "zh";
+  try {
+    saved = localStorage.getItem(LANG_KEY) || "zh";
+  } catch (error) {
+    saved = "zh";
+  }
+  applyLanguage(saved);
+  if (select) {
+    select.addEventListener("change", () => {
+      applyLanguage(select.value);
+      refresh();
+    });
+  }
+}
+
 const SENTIMENT_COLORS = {
   positive: "#34d399",
   neutral: "#94a3b8",
@@ -126,7 +346,7 @@ function emptyOption(message) {
 function renderHotwords(items) {
   const instance = chart("hotwordChart");
   if (!items.length) {
-    instance.setOption(emptyOption("暂无实时热词"), true);
+    instance.setOption(emptyOption(tr("emptyHot")), true);
     return;
   }
   const data = [...items].reverse();
@@ -159,12 +379,12 @@ function populatePlatformFilter(items) {
   const select = document.getElementById("newsPlatform");
   const current = select.value;
   const seen = new Set();
-  const options = ['<option value="">全部平台</option>'];
+  const options = [`<option value="">${escapeHtml(tr("allPlatforms"))}</option>`];
   items.forEach((item) => {
     const id = String(item.platform_id || "");
     if (!id || seen.has(id)) return;
     seen.add(id);
-    const name = item.platform_name || id;
+    const name = platformLabel(item);
     options.push(`<option value="${escapeHtml(id)}">${escapeHtml(name)}</option>`);
   });
   select.innerHTML = options.join("");
@@ -174,15 +394,16 @@ function populatePlatformFilter(items) {
 function renderNews(items) {
   const container = document.getElementById("newsList");
   if (!items.length) {
-    container.innerHTML = '<div class="news-empty">当前筛选下没有新闻，等待新事件或调整筛选。</div>';
+    container.innerHTML = `<div class="news-empty">${escapeHtml(tr("emptyNews"))}</div>`;
     return;
   }
   container.innerHTML = items
     .map((item) => {
       const url = safeUrl(item.url || item.mobile_url);
       const title = escapeHtml(item.title);
-      const platform = escapeHtml(item.platform_name || item.platform_id);
-      const sentiment = escapeHtml(item.sentiment_label || "neutral");
+      const platform = escapeHtml(platformLabel(item));
+      const sentimentKey = item.sentiment_label || "neutral";
+      const sentiment = escapeHtml(sentimentLabel(sentimentKey));
       const rank = Number(item.news_rank ?? item.rank ?? 0);
       const time = formatEventTime(item.event_time);
       return `
@@ -191,7 +412,7 @@ function renderNews(items) {
             <span class="tag">${platform}</span>
             <span>${escapeHtml(time)}</span>
             <span class="rank">#${rank}</span>
-            <span class="sentiment ${sentiment}">${sentiment}</span>
+            <span class="sentiment ${sentimentKey}">${sentiment}</span>
           </div>
           <a class="news-title" href="${escapeHtml(url)}" target="_blank" rel="noopener noreferrer">${title}</a>
         </article>`;
@@ -202,10 +423,10 @@ function renderNews(items) {
 function renderPlatforms(items) {
   const instance = chart("platformChart");
   if (!items.length) {
-    instance.setOption(emptyOption("暂无平台报表"), true);
+    instance.setOption(emptyOption(tr("emptyPlatform")), true);
     return;
   }
-  const names = items.map((item) => item.platform_name || item.platform_id);
+  const names = items.map((item) => platformLabel(item));
   instance.setOption(
     {
       tooltip: { trigger: "axis", axisPointer: { type: "shadow" } },
@@ -233,7 +454,7 @@ function renderPlatforms(items) {
 function renderKeywords(items) {
   const instance = chart("keywordChart");
   if (!items.length) {
-    instance.setOption(emptyOption("暂无关键词报表"), true);
+    instance.setOption(emptyOption(tr("emptyKeyword")), true);
     return;
   }
   const data = [...items].reverse();
@@ -265,13 +486,14 @@ function renderKeywords(items) {
 function renderTrend(items) {
   const instance = chart("trendChart");
   if (!items.length) {
-    instance.setOption(emptyOption("暂无情感趋势"), true);
+    instance.setOption(emptyOption(tr("emptyTrend")), true);
     return;
   }
-  const times = [...new Set(items.map((item) => item.window_end))].sort();
+  const timeKey = (item) => item.report_time || item.window_end;
+  const times = [...new Set(items.map(timeKey))].sort();
   const labels = ["positive", "neutral", "negative"];
   const series = labels.map((label) => ({
-    name: label,
+    name: sentimentLabel(label),
     type: "line",
     smooth: true,
     symbolSize: 4,
@@ -280,7 +502,7 @@ function renderTrend(items) {
     areaStyle: { opacity: 0.08 },
     data: times.map((time) =>
       items
-        .filter((item) => item.window_end === time && item.sentiment_label === label)
+        .filter((item) => timeKey(item) === time && item.sentiment_label === label)
         .reduce((sum, item) => sum + Number(item.event_count), 0),
     ),
   }));
@@ -305,14 +527,14 @@ function renderTrend(items) {
 function renderTopics(items) {
   const tbody = document.querySelector("#topicTable tbody");
   if (!items.length) {
-    tbody.innerHTML = '<tr><td colspan="5" class="muted">暂无主题聚类</td></tr>';
+    tbody.innerHTML = `<tr><td colspan="5" class="muted">${escapeHtml(tr("emptyTopic"))}</td></tr>`;
     return;
   }
   tbody.innerHTML = items
     .map(
       (item) => `
         <tr>
-          <td><span class="tag">${escapeHtml(item.method)}</span></td>
+          <td><span class="tag">${escapeHtml(methodLabel(item.method))}</span></td>
           <td>${escapeHtml(item.cluster_id)}</td>
           <td>${escapeHtml(item.cluster_name)}</td>
           <td>${Number(item.news_count).toLocaleString()}</td>
@@ -342,10 +564,10 @@ function updateWindowTitles(minutes) {
   const keyword = document.getElementById("keywordTitle");
   const platform = document.getElementById("platformTitle");
   const trend = document.getElementById("trendTitle");
-  if (hotword) hotword.textContent = `近 ${minutes} 分钟热词 Top 20`;
-  if (keyword) keyword.textContent = `近 ${minutes} 分钟关键词 Top 20`;
-  if (platform) platform.textContent = `近 ${minutes} 分钟平台事件数`;
-  if (trend) trend.textContent = `近 ${minutes} 分钟情感趋势`;
+  if (hotword) hotword.textContent = tr("hotwordTitle", minutes);
+  if (keyword) keyword.textContent = tr("keywordTitle", minutes);
+  if (platform) platform.textContent = tr("platformTitle", minutes);
+  if (trend) trend.textContent = tr("trendTitle", minutes);
 }
 
 let nextRefreshAt = Date.now() + 10000;
@@ -353,7 +575,7 @@ let nextRefreshAt = Date.now() + 10000;
 function updateCountdowns() {
   const left = Math.max(0, Math.ceil((nextRefreshAt - Date.now()) / 1000));
   document.querySelectorAll(".refresh-countdown").forEach((el) => {
-    el.textContent = `${left}s`;
+    el.textContent = tr("countdown", left);
   });
 }
 
@@ -361,9 +583,9 @@ async function refreshNewsOnly() {
   try {
     const news = await fetchNews();
     renderNews(news.items || []);
-    setStatus(true, "实时数据正常");
+    setStatus(true, tr("statusOk"));
   } catch (error) {
-    setStatus(false, `新闻流异常：${error.message}`);
+    setStatus(false, tr("newsError", error.message));
   }
 }
 
@@ -408,9 +630,9 @@ async function refresh() {
     renderTrend(trend.items || []);
     renderTopics(topics.items || []);
 
-    setStatus(true, "实时数据正常");
+    setStatus(true, tr("statusOk"));
   } catch (error) {
-    setStatus(false, `接口异常：${error.message}`);
+    setStatus(false, tr("apiError", error.message));
   }
 }
 
@@ -444,6 +666,7 @@ setInterval(() => {
   updateClock();
   updateCountdowns();
 }, 1000);
+initLanguage();
 initTheme();
 refresh();
 setInterval(refresh, 10000);
