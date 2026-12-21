@@ -402,13 +402,13 @@ function renderHotwords(items) {
   const data = [...items].reverse();
   instance.setOption(
     {
-      grid: { left: 84, right: 24, top: 10, bottom: 20 },
+      grid: { left: 84, right: 24, top: 28, bottom: 20 },
       tooltip: { trigger: "axis", axisPointer: { type: "shadow" } },
       xAxis: { type: "value", axisLabel: AXIS_LABEL, splitLine: SPLIT_LINE, axisLine: AXIS_LINE },
       yAxis: {
         type: "category",
         data: data.map((item) => item.keyword),
-        axisLabel: AXIS_LABEL,
+        axisLabel: { ...AXIS_LABEL, interval: 0 },
         axisTick: { show: false },
         axisLine: { show: false },
       },
@@ -510,13 +510,13 @@ function renderKeywords(items) {
   const data = [...items].reverse();
   instance.setOption(
     {
-      grid: { left: 84, right: 24, top: 10, bottom: 20 },
+      grid: { left: 84, right: 24, top: 28, bottom: 20 },
       tooltip: { trigger: "axis", axisPointer: { type: "shadow" } },
       xAxis: { type: "value", axisLabel: AXIS_LABEL, splitLine: SPLIT_LINE, axisLine: AXIS_LINE },
       yAxis: {
         type: "category",
         data: data.map((item) => item.keyword),
-        axisLabel: AXIS_LABEL,
+        axisLabel: { ...AXIS_LABEL, interval: 0 },
         axisTick: { show: false },
         axisLine: { show: false },
       },
