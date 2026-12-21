@@ -1,82 +1,88 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-lang="zh">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>TrendRadar · 热点舆情大数据平台</title>
     <link rel="icon" href="data:," />
-    <link rel="stylesheet" href="/static/styles.css?v=1.7.1" />
+    <link rel="stylesheet" href="/static/styles.css?v=1.8.0" />
   </head>
   <body>
     <header class="topbar">
       <div>
-        <h1>TrendRadar · 热点舆情大数据平台</h1>
+        <h1 data-i18n="title">TrendRadar · 热点舆情大数据平台</h1>
         <p>Kafka → HDFS → Hive → Spark → MySQL</p>
       </div>
       <div class="status">
         <span id="status-dot" class="dot pending"></span>
-        <span id="status-text">连接中…</span>
+        <span id="status-text" data-i18n="connecting">连接中…</span>
         <span id="last-update"></span>
-        <span class="refresh-hint">数据 10s</span>
+        <span class="refresh-hint" data-i18n="refreshHint">数据 10 秒</span>
       </div>
     </header>
 
     <main>
       <section class="kpis">
         <div class="kpi">
-          <span>实时热词行</span>
+          <span data-i18n="kpiHot">实时热词行</span>
           <strong id="kpi-hot">-</strong>
         </div>
         <div class="kpi">
-          <span>实时情感行</span>
+          <span data-i18n="kpiSent">实时情感行</span>
           <strong id="kpi-sent">-</strong>
         </div>
         <div class="kpi">
-          <span>新闻流行</span>
+          <span data-i18n="kpiNews">新闻流行</span>
           <strong id="kpi-news">-</strong>
         </div>
         <div class="kpi">
-          <span>平台报表行</span>
+          <span data-i18n="kpiPlatform">平台报表行</span>
           <strong id="kpi-platform">-</strong>
         </div>
         <div class="kpi">
-          <span>主题聚类行</span>
+          <span data-i18n="kpiTopic">主题聚类行</span>
           <strong id="kpi-topic">-</strong>
         </div>
       </section>
 
       <div class="stat-controls">
-        <span>主题</span>
-        <select id="themeSelect" aria-label="主题颜色">
-          <option value="midnight" selected>极夜蓝</option>
-          <option value="obsidian">曜石黑</option>
-          <option value="emerald">森系绿</option>
-          <option value="crimson">赤霞红</option>
-          <option value="paper">纸墨浅色</option>
+        <span data-i18n="language">语言</span>
+        <select id="langSelect" aria-label="语言 / Language">
+          <option value="zh" selected>中文</option>
+          <option value="en">English</option>
         </select>
         <span class="control-divider"></span>
-        <span>统计窗口</span>
-        <select id="windowSelect">
-          <option value="5">5 分钟</option>
-          <option value="15">15 分钟</option>
-          <option value="30" selected>30 分钟</option>
-          <option value="60">60 分钟</option>
+        <span data-i18n="theme">主题</span>
+        <select id="themeSelect" aria-label="主题颜色" data-i18n-aria="themeAria">
+          <option value="midnight" selected data-i18n="themeMidnight">极夜蓝</option>
+          <option value="obsidian" data-i18n="themeObsidian">曜石黑</option>
+          <option value="emerald" data-i18n="themeEmerald">森系绿</option>
+          <option value="crimson" data-i18n="themeCrimson">赤霞红</option>
+          <option value="paper" data-i18n="themePaper">纸墨浅色</option>
         </select>
-        <span class="muted small">热词/关键词/平台/趋势共用</span>
+        <span class="control-divider"></span>
+        <span data-i18n="window">统计窗口</span>
+        <select id="windowSelect" aria-label="统计窗口" data-i18n-aria="windowAria">
+          <option value="5" data-i18n="min5">5 分钟</option>
+          <option value="15" data-i18n="min15">15 分钟</option>
+          <option value="30" selected data-i18n="min30">30 分钟</option>
+          <option value="60" data-i18n="min60">60 分钟</option>
+        </select>
+        <span class="muted small" data-i18n="windowNote">热词/关键词/平台/趋势共用</span>
       </div>
 
       <section class="card news-card">
         <div class="news-head">
-          <h2>实时新闻流</h2>
+          <h2 data-i18n="newsTitle">实时新闻流</h2>
           <div class="filters">
-            <select id="newsPlatform"><option value="">全部平台</option></select>
-            <select id="newsSentiment">
-              <option value="">全部情感</option>
-              <option value="positive">positive</option>
-              <option value="neutral">neutral</option>
-              <option value="negative">negative</option>
+            <select id="newsPlatform" aria-label="平台" data-i18n-aria="platformAria"><option value="" data-i18n="allPlatforms">全部平台</option></select>
+            <select id="newsSentiment" aria-label="情感" data-i18n-aria="sentimentAria">
+              <option value="" data-i18n="allSentiments">全部情感</option>
+              <option value="positive" data-i18n="sentimentPositive">正面</option>
+              <option value="neutral" data-i18n="sentimentNeutral">中性</option>
+              <option value="negative" data-i18n="sentimentNegative">负面</option>
             </select>
-            <input id="newsKeyword" type="search" placeholder="搜索标题，回车过滤" />
+            <input id="newsKeyword" type="search" placeholder="搜索标题，回车过滤" data-i18n-placeholder="searchPlaceholder" />
             <span class="refresh-countdown">10s</span>
           </div>
         </div>
@@ -105,16 +111,16 @@
         </article>
 
         <article class="card wide">
-          <div class="card-head"><h2 id="topicTitle">离线主题聚类（KMeans / LDA）</h2><span class="refresh-countdown">10s</span></div>
+          <div class="card-head"><h2 id="topicTitle" data-i18n="topicTitle">离线主题聚类（KMeans / LDA）</h2><span class="refresh-countdown">10s</span></div>
           <div class="table-wrap">
             <table id="topicTable">
               <thead>
                 <tr>
-                  <th>方法</th>
-                  <th>簇 / 主题</th>
-                  <th>名称</th>
-                  <th>新闻数</th>
-                  <th>指标</th>
+                  <th data-i18n="thMethod">方法</th>
+                  <th data-i18n="thCluster">簇 / 主题</th>
+                  <th data-i18n="thName">名称</th>
+                  <th data-i18n="thNews">新闻数</th>
+                  <th data-i18n="thMetric">指标</th>
                 </tr>
               </thead>
               <tbody></tbody>
@@ -125,11 +131,11 @@
     </main>
 
     <footer>
-      <span>数据源：TrendRadar 热榜事件</span>
-      <span>刷新：10 秒</span>
+      <span data-i18n="footerSource">数据源：TrendRadar 热榜事件</span>
+      <span data-i18n="footerRefresh">刷新：10 秒</span>
     </footer>
 
-    <script src="/static/echarts.min.js?v=1.7.1"></script>
-    <script src="/static/app.js?v=1.7.1"></script>
+    <script src="/static/echarts.min.js?v=1.8.0"></script>
+    <script src="/static/app.js?v=1.8.0"></script>
   </body>
 </html>
