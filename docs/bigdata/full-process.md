@@ -188,18 +188,18 @@ DWS 的价值是把“明细”变成“可复用的中间层”，ADS 报表和
 
 ```text
 tokens → CountVectorizer → IDF → KMeans
-k = 2..6，用轮廓系数选最优
+k = 2..12 评估轮廓系数；离线输出 k=8（可传 --k）
 ```
 
-实测 best k=4，轮廓系数 0.3787；但一个簇包含 5,550 条，其余 13 / 9 / 14 条，说明公共高频词主导了特征空间。
+最新分区 `2026-12-21` 输出 8 个簇，轮廓系数 -0.1169；簇规模为 984 条主簇 + 7 个各 4 条小簇，说明公共高频词主导特征空间的问题仍然存在。旧分区 `2025-12-27` 保留 best k=4、轮廓系数 0.3787 的结果。
 
 `ml_lda.py`：
 
 ```text
-tokens → CountVectorizer → LDA(k=5)
+tokens → CountVectorizer → LDA(k=8)
 ```
 
-实测 `log_perplexity = 7.4422`，主题比 KMeans 更可解释。
+最新分区实测 `log_perplexity = 8.6428`，主题比 KMeans 更可解释；主题表仍由 `trendradar-ml.timer` 离线更新。
 
 主题表使用 `dt + method` 双分区：
 
@@ -247,7 +247,7 @@ GROUP BY keyword
 
 MySQL 保存两类结果：
 
-- 实时表：`rt_hotword_window`、`rt_sentiment_window`、`rt_news_feed`；
+- 实时表：`rt_hotword_window`、`rt_sentiment_window`、`rt_news_feed`、`rt_news_report_time`（新闻源报道/更新时间旁路）；
 - ADS 镜像：`ads_platform_activity`、`ads_keyword_topn`、`ads_sentiment_trend`、`ads_topic_cluster`。
 
 FastAPI 只读 MySQL，不直接访问 Spark/Hive：
@@ -264,6 +264,16 @@ ON DUPLICATE KEY UPDATE ...
 ```
 
 这是 at-least-once 语义下的幂等收敛手段。
+
+### 2.10.1 源报道时间旁路
+
+热榜平台多数不提供逐条文章发布时间。`source_crawler` 从 NewsNow 响应中读取条目 `extra.date`（如 ifeng）和源级 `updatedTime`，写入 MySQL `rt_news_report_time`：
+
+- 有 `extra.date` 时使用条目发布时间（`item_published`）；
+- 否则使用 NewsNow 源更新时间 `updatedTime`（`source_updated`）；
+- 两者都没有时 API 回退到该热点首次获取时间。
+
+`/api/realtime/sentiment-trend` 左连接该表，按报道时间聚合并补齐时间轴；离线批处理与 Kafka 事件契约不变，旁路表写入失败不影响采集主链路。
 
 ### 2.11 展示层：ECharts
 
@@ -462,6 +472,8 @@ bash infra/scripts/run_api.sh
 | 方法 | 路径 | 说明 |
 |------|------|------|
 | GET | `/api/health` | 服务与各表行数 |
+| GET | `/api/config/collect` | 采集间隔、下次采集时间、调度状态 |
+| POST | `/api/config/collect?interval_minutes=N` | 设置采集间隔（1–120 分钟，页面提供 1/5/10/15/30/60） |
 | GET | `/api/realtime/news` | 新闻流，支持 platform/keyword/sentiment/minutes |
 | GET | `/api/realtime/hotwords` | 热词，支持 minutes |
 | GET | `/api/realtime/keywords` | 关键词，支持 minutes |
@@ -472,4 +484,4 @@ bash infra/scripts/run_api.sh
 | GET | `/api/offline/sentiment-trend` | 离线情感趋势 |
 | GET | `/api/offline/topics` | 离线主题聚类 |
 
-实时图表统一使用 5/15/30/60 分钟窗口，只取 5 分钟对齐窗口，避免滑动窗口重复计数。
+实时热词/关键词/平台/趋势支持“最近 N 分钟”或“指定起止时间段”查询；热词和平台只取 5 分钟对齐窗口，趋势按源报道时间统计并补齐时间轴。

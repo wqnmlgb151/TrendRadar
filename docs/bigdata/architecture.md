@@ -101,7 +101,7 @@
 | ADS | `ads_hot_keyword_topn` | 热词 TopN | `dt` |
 | ADS | `ads_sentiment_trend` | 情感趋势 | `dt` |
 | ADS | `ads_platform_activity` | 平台活跃度 | `dt` |
-| ADS | `ads_topic_cluster` | 主题聚类 | `dt` |
+| ADS | `ads_topic_cluster` | 离线主题聚类（KMeans 8 簇 / LDA 8 主题，共 16 行） | `dt`, `method` |
 
 ## 6. 实时与离线分工
 
@@ -109,12 +109,12 @@
 |------|--------|------|------|
 | ODS 入库 | C | 常驻流式 | HDFS / Hive ODS |
 | DWD / DWS | C | 每小时批处理 | Hive |
-| 实时热词 / 情感 | D | 常驻流式，5 分钟窗口 | MySQL 实时表 |
+| 实时热词 / 情感 / 新闻流 | D | 常驻流式，5 分钟窗口；新闻流旁路写入 `rt_news_report_time`（优先源发布时间，缺省 updatedTime） | MySQL 实时表；趋势 API 用源报道时间 |
 | 实时新闻流 | D | 常驻流式，单条事件 upsert | MySQL `rt_news_feed` |
 | 自动抓取 | A | API 内置采集调度器，默认 5 分钟，可页面配置 | Kafka |
 | DWD / DWS 批处理 | C | `trendradar-batch.timer` 每小时 | Hive DWD/DWS |
 | 离线报表 / 聚类 | E | `trendradar-ml.timer` 每 6 小时 | Hive ADS + MySQL 镜像 |
-| 大屏 / API | F | 常驻服务，10 秒轮询 | 浏览器（新闻标题可跳原文） |
+| 大屏 / API | F | 常驻服务，10 秒轮询；支持自定义查询窗口、采集间隔、主题与中英文切换 | 浏览器（新闻标题可跳原文） |
 
 ## 7. 资源配置档位
 

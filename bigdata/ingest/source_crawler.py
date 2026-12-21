@@ -13,6 +13,7 @@ from datetime import datetime
 from typing import List, Optional, Sequence, Tuple
 
 from bigdata.common.cli import add_common_args, force_utf8_stdio, settings_from_args
+from bigdata.common.report_time import parse_published_at, parse_updated_time, report_item_key
 from bigdata.common.schema import NewsEvent
 from bigdata.common.timeutil import EventTimeFactory, get_zone, now_iso
 from bigdata.ingest.event_builder import make_event
@@ -23,6 +24,7 @@ from bigdata.ingest.sinks import SINK_KINDS, make_sink
 class CrawlResult:
     events: List[NewsEvent] = field(default_factory=list)
     failed_ids: List[str] = field(default_factory=list)
+    report_times: List[Tuple[str, str, str, object, str]] = field(default_factory=list)
 
 
 def crawl_once(
@@ -33,7 +35,6 @@ def crawl_once(
     from trendradar.context import AppContext
     from trendradar.core import load_config
     from trendradar.crawler import DataFetcher
-    from trendradar.storage.base import convert_crawl_results_to_news_data
 
     ctx = AppContext(load_config())
     if not ctx.config.get("ENABLE_CRAWLER", True):
@@ -77,34 +78,76 @@ def crawl_once(
     event_time = time_factory.at(crawl_time)
     ingest_ts = now_iso(effective_timezone)
 
-    news_data = convert_crawl_results_to_news_data(
-        results,
-        id_to_name,
-        failed_ids,
-        crawl_time,
-        crawl_date,
-    )
     events: List[NewsEvent] = []
-    for source_id, items in news_data.items.items():
-        platform_name = news_data.id_to_name.get(source_id, source_id)
-        for item in items:
+    report_times: List[Tuple[str, str, str, object, str]] = []
+    for source_id, titles_data in results.items():
+        platform_name = id_to_name.get(source_id, source_id)
+        for title, item in titles_data.items():
+            ranks = item.get("ranks") or [99]
+            rank = ranks[0] if ranks else 99
+            url = str(item.get("url") or "")
+            mobile_url = str(item.get("mobileUrl") or "")
             events.append(
                 make_event(
-                    platform_id=item.source_id,
+                    platform_id=source_id,
                     platform_name=platform_name,
-                    title=item.title,
-                    url=item.url,
-                    mobile_url=item.mobile_url,
-                    rank=item.rank,
+                    title=title,
+                    url=url,
+                    mobile_url=mobile_url,
+                    rank=rank,
                     event_time=event_time,
                     crawl_date=crawl_date,
                     crawl_time=crawl_time,
                     ingest_ts=ingest_ts,
                 )
             )
+            published = item.get("publishedAt")
+            report_dt = parse_published_at(published, effective_timezone)
+            source_kind = "item_published"
+            if report_dt is None:
+                report_dt = parse_updated_time(item.get("sourceUpdatedAt"), effective_timezone)
+                source_kind = "source_updated"
+            if report_dt is not None:
+                report_times.append(
+                    (
+                        report_item_key(source_id, crawl_date, url, mobile_url, title),
+                        source_id,
+                        crawl_date,
+                        report_dt,
+                        source_kind,
+                    )
+                )
 
-    return CrawlResult(events=events, failed_ids=list(failed_ids))
+    return CrawlResult(
+        events=events,
+        failed_ids=list(failed_ids),
+        report_times=report_times,
+    )
 
+
+
+def save_report_times(rows: List[Tuple[str, str, str, object, str]], settings) -> None:
+    """把采集侧解析出的源报道时间写入旁路表；失败不影响事件采集。"""
+    if not rows:
+        return
+    try:
+        from bigdata.serving.db import get_connection
+
+        with get_connection(settings) as connection:
+            with connection.cursor() as cursor:
+                cursor.executemany(
+                    """
+                    INSERT INTO rt_news_report_time
+                      (item_key, platform_id, crawl_date, report_time, source)
+                    VALUES (%s, %s, %s, %s, %s)
+                    ON DUPLICATE KEY UPDATE
+                      report_time = LEAST(report_time, VALUES(report_time)),
+                      source = VALUES(source)
+                    """,
+                    rows,
+                )
+    except Exception as exc:  # noqa: BLE001
+        print(f"[独立采集] 报道时间旁路写入失败（不影响事件写入）: {exc}")
 
 def main(argv: Optional[List[str]] = None) -> int:
     force_utf8_stdio()
@@ -131,6 +174,8 @@ def main(argv: Optional[List[str]] = None) -> int:
             sink.send(event)
     finally:
         sink_result = sink.close()
+
+    save_report_times(result.report_times, settings)
 
     print(
         f"[独立采集] 平台失败 {len(result.failed_ids)} 个，"
