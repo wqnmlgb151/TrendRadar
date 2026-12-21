@@ -20,6 +20,7 @@ Built on TrendRadar's multi-source collection layer, this project implements an 
 - **Warehouse layering**: ODS / DWD / DWS / ADS with Parquet and Hive external tables.
 - **Reports and mining**: platform activity, keyword TopN, sentiment trend, KMeans, LDA.
 - **Dashboard**: FastAPI + ECharts, 10-second polling and a 1-second page clock.
+- **Theme switching**: five palettes (Midnight, Obsidian, Emerald, Crimson, Paper) persisted locally.
 - **Operations**: systemd services, scheduled crawl, hourly batch, HDFS checkpoints.
 
 ## Architecture
@@ -85,7 +86,7 @@ trendradar/     # TrendRadar application layer
 ## Versions
 
 - `master`: engineering showcase branch.
-- Milestone tags: `bigdata-v0.1-scaffold` → `bigdata-v1.6.0`.
+- Milestone tags: `bigdata-v0.1-scaffold` → `bigdata-v1.7.0`.
 
 ## License and Attribution
 

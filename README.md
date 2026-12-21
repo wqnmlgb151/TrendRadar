@@ -20,6 +20,7 @@
 - **离线数仓**：ODS / DWD / DWS / ADS 分层，Parquet + Hive 外部表。
 - **报表与挖掘**：平台活跃度、关键词 TopN、情感趋势、KMeans 聚类、LDA 主题。
 - **可视化**：FastAPI 查询服务 + ECharts 大屏，10 秒轮询、页面时钟 1 秒刷新。
+- **主题切换**：极夜蓝 / 曜石黑 / 森系绿 / 赤霞红 / 纸墨浅色 5 套配色，选择结果本地记忆。
 - **运维**：systemd 常驻服务、定时抓取、批量调度、HDFS checkpoint。
 
 ## 系统架构
@@ -90,7 +91,7 @@ trendradar/     # TrendRadar 原有应用层
 ## 版本
 
 - `master`：工程项目展示分支。
-- 里程碑标签：`bigdata-v0.1-scaffold` → `bigdata-v1.6.0`。
+- 里程碑标签：`bigdata-v0.1-scaffold` → `bigdata-v1.7.0`。
 
 ## 许可证与归属
 

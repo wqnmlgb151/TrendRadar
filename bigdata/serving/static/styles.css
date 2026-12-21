@@ -1,4 +1,5 @@
-:root {
+:root,
+[data-theme="midnight"] {
   --bg: #0b1220;
   --panel: #121a2b;
   --panel-2: #172238;
@@ -10,6 +11,107 @@
   --yellow: #fbbf24;
   --red: #f87171;
   --violet: #a78bfa;
+  --glow-a: rgba(56, 189, 248, 0.12);
+  --glow-b: rgba(167, 139, 250, 0.10);
+  --news-bg: rgba(18, 26, 43, 0.55);
+  --card-bg: linear-gradient(180deg, rgba(23, 34, 56, 0.92), rgba(18, 26, 43, 0.96));
+  --card-shadow: 0 20px 40px rgba(2, 6, 23, 0.25);
+  --title-color: #dbeafe;
+  --chart-grid: rgba(148, 163, 184, 0.12);
+  --chart-axis: rgba(148, 163, 184, 0.30);
+  --chart-empty: #64748b;
+}
+
+[data-theme="obsidian"] {
+  --bg: #08090c;
+  --panel: #111318;
+  --panel-2: #181b22;
+  --text: #f1f5f9;
+  --muted: #9aa3b2;
+  --line: rgba(154, 163, 178, 0.20);
+  --accent: #f59e0b;
+  --green: #22c55e;
+  --yellow: #facc15;
+  --red: #fb7185;
+  --violet: #c084fc;
+  --glow-a: rgba(245, 158, 11, 0.10);
+  --glow-b: rgba(192, 132, 252, 0.08);
+  --news-bg: rgba(17, 19, 24, 0.70);
+  --card-bg: linear-gradient(180deg, rgba(24, 27, 34, 0.96), rgba(17, 19, 24, 0.98));
+  --card-shadow: 0 20px 40px rgba(0, 0, 0, 0.38);
+  --title-color: #e2e8f0;
+  --chart-grid: rgba(154, 163, 178, 0.14);
+  --chart-axis: rgba(154, 163, 178, 0.34);
+  --chart-empty: #7b8494;
+}
+
+[data-theme="emerald"] {
+  --bg: #071a16;
+  --panel: #0e2a23;
+  --panel-2: #13352c;
+  --text: #e6f4ef;
+  --muted: #8fb8aa;
+  --line: rgba(143, 184, 170, 0.22);
+  --accent: #34d399;
+  --green: #4ade80;
+  --yellow: #fbbf24;
+  --red: #fb7185;
+  --violet: #6ee7b7;
+  --glow-a: rgba(52, 211, 153, 0.12);
+  --glow-b: rgba(110, 231, 183, 0.08);
+  --news-bg: rgba(14, 42, 35, 0.62);
+  --card-bg: linear-gradient(180deg, rgba(19, 53, 44, 0.95), rgba(14, 42, 35, 0.97));
+  --card-shadow: 0 20px 40px rgba(0, 20, 15, 0.32);
+  --title-color: #d1fae5;
+  --chart-grid: rgba(143, 184, 170, 0.14);
+  --chart-axis: rgba(143, 184, 170, 0.34);
+  --chart-empty: #6f9b8c;
+}
+
+[data-theme="crimson"] {
+  --bg: #1a0d0d;
+  --panel: #2a1414;
+  --panel-2: #361b1b;
+  --text: #f5e9e9;
+  --muted: #c9a7a7;
+  --line: rgba(201, 167, 167, 0.20);
+  --accent: #fb7185;
+  --green: #4ade80;
+  --yellow: #fbbf24;
+  --red: #f87171;
+  --violet: #f0abfc;
+  --glow-a: rgba(251, 113, 133, 0.11);
+  --glow-b: rgba(240, 171, 252, 0.08);
+  --news-bg: rgba(42, 20, 20, 0.62);
+  --card-bg: linear-gradient(180deg, rgba(54, 27, 27, 0.95), rgba(42, 20, 20, 0.97));
+  --card-shadow: 0 20px 40px rgba(20, 0, 0, 0.32);
+  --title-color: #fee2e2;
+  --chart-grid: rgba(201, 167, 167, 0.14);
+  --chart-axis: rgba(201, 167, 167, 0.32);
+  --chart-empty: #b08c8c;
+}
+
+[data-theme="paper"] {
+  --bg: #f4f1ea;
+  --panel: #ffffff;
+  --panel-2: #ece7dc;
+  --text: #1f2328;
+  --muted: #6b6a63;
+  --line: rgba(31, 35, 40, 0.14);
+  --accent: #1f4e79;
+  --green: #1a7f37;
+  --yellow: #9a6700;
+  --red: #cf222e;
+  --violet: #8250df;
+  --glow-a: rgba(31, 78, 121, 0.08);
+  --glow-b: rgba(154, 103, 0, 0.07);
+  --news-bg: rgba(255, 255, 255, 0.72);
+  --card-bg: linear-gradient(180deg, #ffffff, #faf9f5);
+  --card-shadow: 0 18px 36px rgba(31, 35, 40, 0.12);
+  --title-color: #1f2328;
+  --chart-grid: rgba(31, 35, 40, 0.10);
+  --chart-axis: rgba(31, 35, 40, 0.28);
+  --chart-empty: #8a8a82;
 }
 
 * {
@@ -20,10 +122,11 @@ body {
   margin: 0;
   min-height: 100vh;
   background:
-    radial-gradient(1200px 600px at 10% -10%, rgba(56, 189, 248, 0.12), transparent 60%),
-    radial-gradient(900px 500px at 100% 0%, rgba(167, 139, 250, 0.1), transparent 55%),
+    radial-gradient(1200px 600px at 10% -10%, var(--glow-a), transparent 60%),
+    radial-gradient(900px 500px at 100% 0%, var(--glow-b), transparent 55%),
     var(--bg);
   color: var(--text);
+  transition: background 0.25s ease, color 0.25s ease;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
     "Microsoft YaHei", sans-serif;
 }
@@ -107,6 +210,13 @@ body {
 
 .stat-controls select:focus {
   border-color: var(--accent);
+}
+
+.control-divider {
+  width: 1px;
+  height: 18px;
+  background: var(--line);
+  margin: 0 4px;
 }
 
 .card-head {
@@ -230,7 +340,8 @@ main {
   border: 1px solid var(--line);
   border-radius: 10px;
   padding: 10px 12px;
-  background: rgba(18, 26, 43, 0.55);
+  background: var(--news-bg);
+  transition: background 0.25s ease, border-color 0.25s ease;
 }
 
 .news-meta {
@@ -245,7 +356,7 @@ main {
 
 .news-title {
   display: block;
-  color: #dbeafe;
+  color: var(--title-color);
   text-decoration: none;
   font-size: 13px;
   line-height: 1.55;
@@ -278,12 +389,13 @@ main {
 .sentiment.negative { color: var(--red); }
 
 .card {
-  background: linear-gradient(180deg, rgba(23, 34, 56, 0.92), rgba(18, 26, 43, 0.96));
+  background: var(--card-bg);
   border: 1px solid var(--line);
   border-radius: 16px;
   padding: 16px 18px 8px;
   min-height: 360px;
-  box-shadow: 0 20px 40px rgba(2, 6, 23, 0.25);
+  box-shadow: var(--card-shadow);
+  transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
 .card.wide {
@@ -294,7 +406,7 @@ main {
   margin: 0 0 4px;
   font-size: 15px;
   font-weight: 600;
-  color: #dbeafe;
+  color: var(--title-color);
 }
 
 .chart {

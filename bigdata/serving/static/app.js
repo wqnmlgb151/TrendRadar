@@ -1,13 +1,71 @@
 /* TrendRadar 大数据大屏：10 秒刷新，读取 FastAPI。 */
 const charts = {};
+const THEME_KEY = "trendradar-theme";
 const SENTIMENT_COLORS = {
   positive: "#34d399",
   neutral: "#94a3b8",
   negative: "#f87171",
 };
-const AXIS_LABEL = { color: "#94a3b8", fontSize: 11 };
-const SPLIT_LINE = { lineStyle: { color: "rgba(148,163,184,0.12)" } };
-const AXIS_LINE = { lineStyle: { color: "rgba(148,163,184,0.3)" } };
+let AXIS_LABEL = { color: "#94a3b8", fontSize: 11 };
+let SPLIT_LINE = { lineStyle: { color: "rgba(148,163,184,0.12)" } };
+let AXIS_LINE = { lineStyle: { color: "rgba(148,163,184,0.3)" } };
+let CHART_COLORS = {
+  accent: "#38bdf8",
+  yellow: "#fbbf24",
+  violet: "#a78bfa",
+  empty: "#64748b",
+  muted: "#94a3b8",
+};
+
+function cssVar(name) {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+}
+
+function refreshPalette() {
+  SENTIMENT_COLORS.positive = cssVar("--green");
+  SENTIMENT_COLORS.neutral = cssVar("--muted");
+  SENTIMENT_COLORS.negative = cssVar("--red");
+  AXIS_LABEL = { color: cssVar("--muted"), fontSize: 11 };
+  SPLIT_LINE = { lineStyle: { color: cssVar("--chart-grid") } };
+  AXIS_LINE = { lineStyle: { color: cssVar("--chart-axis") } };
+  CHART_COLORS = {
+    accent: cssVar("--accent"),
+    yellow: cssVar("--yellow"),
+    violet: cssVar("--violet"),
+    empty: cssVar("--chart-empty"),
+    muted: cssVar("--muted"),
+  };
+}
+
+function applyTheme(theme) {
+  const select = document.getElementById("themeSelect");
+  const allowed = select ? [...select.options].map((option) => option.value) : [];
+  if (allowed.length && !allowed.includes(theme)) theme = allowed[0];
+  document.documentElement.dataset.theme = theme;
+  if (select) select.value = theme;
+  try {
+    localStorage.setItem(THEME_KEY, theme);
+  } catch (error) {
+    /* 隐私模式下忽略本地存储失败 */
+  }
+  refreshPalette();
+}
+
+function initTheme() {
+  const select = document.getElementById("themeSelect");
+  if (!select) return;
+  let saved = "midnight";
+  try {
+    saved = localStorage.getItem(THEME_KEY) || "midnight";
+  } catch (error) {
+    saved = "midnight";
+  }
+  applyTheme(saved);
+  select.addEventListener("change", () => {
+    applyTheme(select.value);
+    refresh();
+  });
+}
 
 function chart(id) {
   if (!charts[id]) {
@@ -57,7 +115,7 @@ function emptyOption(message) {
       text: message,
       left: "center",
       top: "middle",
-      textStyle: { color: "#64748b", fontSize: 13, fontWeight: "normal" },
+      textStyle: { color: CHART_COLORS.empty, fontSize: 13, fontWeight: "normal" },
     },
     xAxis: { show: false },
     yAxis: { show: false },
@@ -89,7 +147,7 @@ function renderHotwords(items) {
           type: "bar",
           data: data.map((item) => Number(item.mention_count)),
           barWidth: "58%",
-          itemStyle: { color: "#38bdf8", borderRadius: [0, 4, 4, 0] },
+          itemStyle: { color: CHART_COLORS.accent, borderRadius: [0, 4, 4, 0] },
         },
       ],
     },
@@ -164,7 +222,7 @@ function renderPlatforms(items) {
           type: "bar",
           data: items.map((item) => Number(item.event_count)),
           barWidth: "55%",
-          itemStyle: { color: "#a78bfa", borderRadius: [4, 4, 0, 0] },
+          itemStyle: { color: CHART_COLORS.violet, borderRadius: [4, 4, 0, 0] },
         },
       ],
     },
@@ -196,7 +254,7 @@ function renderKeywords(items) {
           type: "bar",
           data: data.map((item) => Number(item.mention_count)),
           barWidth: "58%",
-          itemStyle: { color: "#fbbf24", borderRadius: [0, 4, 4, 0] },
+          itemStyle: { color: CHART_COLORS.yellow, borderRadius: [0, 4, 4, 0] },
         },
       ],
     },
@@ -229,7 +287,7 @@ function renderTrend(items) {
   instance.setOption(
     {
       tooltip: { trigger: "axis" },
-      legend: { top: 0, textStyle: { color: "#94a3b8" } },
+      legend: { top: 0, textStyle: { color: CHART_COLORS.muted } },
       grid: { left: 44, right: 24, top: 34, bottom: 30 },
       xAxis: {
         type: "category",
@@ -386,5 +444,6 @@ setInterval(() => {
   updateClock();
   updateCountdowns();
 }, 1000);
+initTheme();
 refresh();
 setInterval(refresh, 10000);
