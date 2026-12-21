@@ -7,21 +7,32 @@
 
 from __future__ import annotations
 
-from datetime import datetime
+from contextlib import asynccontextmanager
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from fastapi import FastAPI, Query, Request
+from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from bigdata.common.settings import Settings
 from bigdata.common.timeutil import get_zone
+from bigdata.serving.collector import COLLECTOR
 from bigdata.serving.db import query, query_one
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 
-app = FastAPI(title="TrendRadar BigData API", version="0.1.0")
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    COLLECTOR.start()
+    try:
+        yield
+    finally:
+        COLLECTOR.stop()
+
+
+app = FastAPI(title="TrendRadar BigData API", version="0.1.0", lifespan=lifespan)
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
 
@@ -74,17 +85,105 @@ def health() -> Dict[str, Any]:
     }
 
 
+def _iso_ts(value: Optional[float], settings: Settings) -> Optional[str]:
+    if value is None:
+        return None
+    return datetime.fromtimestamp(value, get_zone(settings.timezone)).isoformat(timespec="seconds")
+
+
+def _collector_payload(settings: Settings) -> Dict[str, Any]:
+    snap = COLLECTOR.snapshot()
+    return {
+        "time": generated_at(settings),
+        "interval_minutes": snap["interval_minutes"],
+        "next_run_at": _iso_ts(snap["next_run_at"], settings),
+        "last_run_at": _iso_ts(snap["last_run_at"], settings),
+        "last_finished_at": _iso_ts(snap["last_finished_at"], settings),
+        "running": snap["running"],
+        "last_status": snap["last_status"],
+        "last_message": snap["last_message"],
+        "options": snap["options"],
+        "min_interval": snap["min_interval"],
+        "max_interval": snap["max_interval"],
+    }
+
+
+@app.get("/api/config/collect")
+def get_collect_config() -> Dict[str, Any]:
+    settings = Settings.from_env()
+    return _collector_payload(settings)
+
+
+@app.post("/api/config/collect")
+def set_collect_config(
+    interval_minutes: int = Query(..., ge=1, le=120),
+) -> Dict[str, Any]:
+    settings = Settings.from_env()
+    COLLECTOR.set_interval(interval_minutes)
+    return _collector_payload(settings)
+
+
+def _parse_local_dt(value: str, settings: Settings) -> datetime:
+    raw = (value or "").strip().replace(" ", "T")
+    if raw.endswith("Z"):
+        raw = raw[:-1] + "+00:00"
+    try:
+        dt = datetime.fromisoformat(raw)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=f"非法时间: {value!r}") from exc
+    tz = get_zone(settings.timezone)
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=tz)
+    else:
+        dt = dt.astimezone(tz)
+    return dt.replace(tzinfo=None, second=0, microsecond=0)
+
+
+def _resolve_range(
+    minutes: Optional[int],
+    start: Optional[str],
+    end: Optional[str],
+    settings: Settings,
+) -> tuple[datetime, datetime, str]:
+    """返回 MySQL 本地 naive 时间范围。"""
+    if start or end:
+        if not (start and end):
+            raise HTTPException(status_code=400, detail="start 和 end 必须同时提供")
+        start_dt = _parse_local_dt(start, settings)
+        end_dt = _parse_local_dt(end, settings)
+        if start_dt >= end_dt:
+            raise HTTPException(status_code=400, detail="统计窗口开始时间必须早于结束时间")
+        if end_dt - start_dt > timedelta(days=366):
+            raise HTTPException(status_code=400, detail="统计窗口最长 366 天")
+        return start_dt, end_dt, "range"
+    span = int(minutes or 30)
+    tz = get_zone(settings.timezone)
+    end_dt = datetime.now(tz).replace(second=0, microsecond=0, tzinfo=None)
+    start_dt = end_dt - timedelta(minutes=span)
+    return start_dt, end_dt, "relative"
+
+
+def _window_payload(start_dt: datetime, end_dt: datetime) -> Dict[str, str]:
+    return {
+        "start_ts": start_dt.isoformat(timespec="seconds"),
+        "end_ts": end_dt.isoformat(timespec="seconds"),
+    }
+
+
 @app.get("/api/realtime/hotwords")
 def realtime_hotwords(
     limit: int = Query(20, ge=1, le=100),
-    minutes: int = Query(30, ge=5, le=240),
+    minutes: Optional[int] = Query(None, ge=1, le=43200),
+    start: Optional[str] = None,
+    end: Optional[str] = None,
 ) -> Dict[str, Any]:
     settings = Settings.from_env()
+    win_start, win_end, mode = _resolve_range(minutes, start, end, settings)
     rows = query(
         """
         SELECT keyword, SUM(mention_count) AS mention_count
         FROM rt_hotword_window
-        WHERE window_end > (SELECT MAX(window_end) FROM rt_hotword_window) - INTERVAL %s MINUTE
+        WHERE window_end >= %s AND window_end <= %s
           AND MOD(MINUTE(window_end), 5) = 0
           AND keyword NOT REGEXP '^[0-9]'
           AND keyword NOT IN ('为什么', '什么', '怎么', '如何', '哪些', '多少')
@@ -92,19 +191,14 @@ def realtime_hotwords(
         ORDER BY mention_count DESC
         LIMIT %s
         """,
-        (minutes, limit),
-        settings,
-    )
-    window = query_one(
-        "SELECT MAX(window_end) - INTERVAL %s MINUTE AS start_ts, "
-        "MAX(window_end) AS end_ts FROM rt_hotword_window",
-        (minutes,),
+        (win_start, win_end, limit),
         settings,
     )
     return {
         "time": generated_at(settings),
         "minutes": minutes,
-        "window": window or {},
+        "mode": mode,
+        "window": _window_payload(win_start, win_end),
         "items": rows,
     }
 
@@ -112,14 +206,17 @@ def realtime_hotwords(
 @app.get("/api/realtime/keywords")
 def realtime_keywords(
     limit: int = Query(20, ge=1, le=100),
-    minutes: int = Query(30, ge=5, le=240),
+    minutes: Optional[int] = Query(None, ge=1, le=43200),
+    start: Optional[str] = None,
+    end: Optional[str] = None,
 ) -> Dict[str, Any]:
     settings = Settings.from_env()
+    win_start, win_end, mode = _resolve_range(minutes, start, end, settings)
     rows = query(
         """
         SELECT keyword, SUM(mention_count) AS mention_count
         FROM rt_hotword_window
-        WHERE window_end > (SELECT MAX(window_end) FROM rt_hotword_window) - INTERVAL %s MINUTE
+        WHERE window_end >= %s AND window_end <= %s
           AND MOD(MINUTE(window_end), 5) = 0
           AND keyword NOT REGEXP '^[0-9]'
           AND keyword REGEXP '[一-龥]'
@@ -130,19 +227,14 @@ def realtime_keywords(
         ORDER BY mention_count DESC
         LIMIT %s
         """,
-        (minutes, limit),
-        settings,
-    )
-    window = query_one(
-        "SELECT MAX(window_end) - INTERVAL %s MINUTE AS start_ts, "
-        "MAX(window_end) AS end_ts FROM rt_hotword_window",
-        (minutes,),
+        (win_start, win_end, limit),
         settings,
     )
     return {
         "time": generated_at(settings),
         "minutes": minutes,
-        "window": window or {},
+        "mode": mode,
+        "window": _window_payload(win_start, win_end),
         "items": rows,
     }
 
@@ -200,9 +292,12 @@ def realtime_news(
 
 @app.get("/api/realtime/platforms")
 def realtime_platforms(
-    minutes: int = Query(30, ge=5, le=240),
+    minutes: Optional[int] = Query(None, ge=1, le=43200),
+    start: Optional[str] = None,
+    end: Optional[str] = None,
 ) -> Dict[str, Any]:
     settings = Settings.from_env()
+    win_start, win_end, mode = _resolve_range(minutes, start, end, settings)
     rows = query(
         """
         SELECT
@@ -217,31 +312,28 @@ def realtime_platforms(
           ) AS platform_name,
           SUM(s.event_count) AS event_count
         FROM rt_sentiment_window s
-        WHERE s.window_end > (SELECT MAX(window_end) FROM rt_sentiment_window) - INTERVAL %s MINUTE
+        WHERE s.window_end >= %s AND s.window_end <= %s
           AND MOD(MINUTE(s.window_end), 5) = 0
         GROUP BY s.platform_id
         ORDER BY event_count DESC
         """,
-        (minutes,),
-        settings,
-    )
-    window = query_one(
-        "SELECT MAX(window_end) - INTERVAL %s MINUTE AS start_ts, "
-        "MAX(window_end) AS end_ts FROM rt_sentiment_window",
-        (minutes,),
+        (win_start, win_end),
         settings,
     )
     return {
         "time": generated_at(settings),
         "minutes": minutes,
-        "window": window or {},
+        "mode": mode,
+        "window": _window_payload(win_start, win_end),
         "items": rows,
     }
 
 
 @app.get("/api/realtime/sentiment-trend")
 def realtime_sentiment_trend(
-    minutes: int = Query(30, ge=5, le=240),
+    minutes: Optional[int] = Query(None, ge=1, le=43200),
+    start: Optional[str] = None,
+    end: Optional[str] = None,
 ) -> Dict[str, Any]:
     """按热点报道/首次获取时间统计情感趋势。
 
@@ -249,6 +341,7 @@ def realtime_sentiment_trend(
     报道时间，只统计每个热点的首次出现，不再按采集窗口重复累计。
     """
     settings = Settings.from_env()
+    win_start, win_end, mode = _resolve_range(minutes, start, end, settings)
     rows = query(
         """
         WITH first_seen AS (
@@ -264,39 +357,19 @@ def realtime_sentiment_trend(
         SELECT report_time, sentiment_label, COUNT(*) AS event_count
         FROM first_seen
         WHERE rn = 1
-          AND report_time > (
-            SELECT MAX(report_time) FROM first_seen WHERE rn = 1
-          ) - INTERVAL %s MINUTE
+          AND report_time >= %s AND report_time <= %s
         GROUP BY report_time, sentiment_label
         ORDER BY report_time, sentiment_label
         """,
-        (minutes,),
-        settings,
-    )
-    window = query_one(
-        """
-        WITH first_seen AS (
-          SELECT event_time AS report_time,
-                 ROW_NUMBER() OVER (
-                   PARTITION BY platform_id,
-                     COALESCE(NULLIF(url, ''), NULLIF(mobile_url, ''), title)
-                   ORDER BY event_time ASC, ingest_ts ASC
-                 ) AS rn
-          FROM rt_news_feed
-        )
-        SELECT MAX(report_time) - INTERVAL %s MINUTE AS start_ts,
-               MAX(report_time) AS end_ts
-        FROM first_seen
-        WHERE rn = 1
-        """,
-        (minutes,),
+        (win_start, win_end),
         settings,
     )
     return {
         "time": generated_at(settings),
         "minutes": minutes,
+        "mode": mode,
         "time_basis": "report_time_first_seen",
-        "window": window or {},
+        "window": _window_payload(win_start, win_end),
         "items": rows,
     }
 

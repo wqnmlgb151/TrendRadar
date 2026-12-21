@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 定时抓取当前热榜并写入 Kafka；由 trendradar-collect.timer 每 5 分钟触发。
+# 抓取当前热榜并写入 Kafka；由 API 采集调度器按可配置间隔触发。
 set -euo pipefail
 
 source /etc/profile.d/bigdata.sh

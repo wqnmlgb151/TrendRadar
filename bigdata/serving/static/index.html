@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>TrendRadar · 热点舆情大数据平台</title>
     <link rel="icon" href="data:," />
-    <link rel="stylesheet" href="/static/styles.css?v=1.8.0" />
+    <link rel="stylesheet" href="/static/styles.css?v=1.9.1" />
   </head>
   <body>
     <header class="topbar">
@@ -62,13 +62,32 @@
         </select>
         <span class="control-divider"></span>
         <span data-i18n="window">统计窗口</span>
-        <select id="windowSelect" aria-label="统计窗口" data-i18n-aria="windowAria">
-          <option value="5" data-i18n="min5">5 分钟</option>
+        <select id="windowMode" aria-label="统计窗口模式" data-i18n-aria="windowModeAria">
+          <option value="recent" selected data-i18n="windowRecent">最近 N 分钟</option>
+          <option value="range" data-i18n="windowRange">指定时间段</option>
+        </select>
+        <span id="windowRecentBox" class="inline-group">
+          <input id="windowMinutes" type="number" min="1" max="43200" step="1" value="30" inputmode="numeric" aria-label="统计窗口分钟数" data-i18n-aria="windowAria" />
+          <span data-i18n="windowUnit">分钟</span>
+        </span>
+        <span id="windowRangeBox" class="inline-group" hidden>
+          <input id="windowStart" type="datetime-local" aria-label="开始时间" data-i18n-aria="windowStartAria" />
+          <span data-i18n="to">至</span>
+          <input id="windowEnd" type="datetime-local" aria-label="结束时间" data-i18n-aria="windowEndAria" />
+        </span>
+        <button id="windowApply" type="button" class="mini-btn" data-i18n="apply">应用</button>
+        <span class="control-divider"></span>
+        <span data-i18n="collectInterval">采集间隔</span>
+        <select id="collectInterval" aria-label="采集间隔" data-i18n-aria="collectAria">
+          <option value="1" data-i18n="min1">1 分钟</option>
+          <option value="5" selected data-i18n="min5">5 分钟</option>
+          <option value="10" data-i18n="min10">10 分钟</option>
           <option value="15" data-i18n="min15">15 分钟</option>
-          <option value="30" selected data-i18n="min30">30 分钟</option>
+          <option value="30" data-i18n="min30">30 分钟</option>
           <option value="60" data-i18n="min60">60 分钟</option>
         </select>
-        <span class="muted small" data-i18n="windowNote">热词/关键词/平台/趋势共用</span>
+        <span id="collectNext" class="muted small"></span>
+        <span class="muted small" data-i18n="windowNote">仅影响图表查询范围</span>
       </div>
 
       <section class="card news-card">
@@ -135,7 +154,7 @@
       <span data-i18n="footerRefresh">刷新：10 秒</span>
     </footer>
 
-    <script src="/static/echarts.min.js?v=1.8.0"></script>
-    <script src="/static/app.js?v=1.8.0"></script>
+    <script src="/static/echarts.min.js?v=1.9.1"></script>
+    <script src="/static/app.js?v=1.9.1"></script>
   </body>
 </html>

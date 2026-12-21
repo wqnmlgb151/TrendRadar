@@ -23,6 +23,8 @@ Built on TrendRadar's multi-source collection layer, this project implements an 
 - **Theme switching**: five palettes (Midnight, Obsidian, Emerald, Crimson, Paper) persisted locally.
 - **Language switching**: Chinese / English UI for filters, sentiment labels, charts, status and footer, persisted locally.
 - **Sentiment trend basis**: aggregated by each story's first-seen report time instead of repeated collection windows.
+- **Custom lookback**: chart lookback supports last N minutes or a custom start/end time range (up to 366 days), persisted locally.
+- **Configurable collect interval**: the dashboard sets the background crawl interval (1/5/10/15/30/60 min) to tune load; the API scheduler replaces the legacy systemd timer.
 - **Operations**: systemd services, scheduled crawl, hourly batch, HDFS checkpoints.
 
 ## Architecture
@@ -88,7 +90,7 @@ trendradar/     # TrendRadar application layer
 ## Versions
 
 - `master`: engineering showcase branch.
-- Milestone tags: `bigdata-v0.1-scaffold` → `bigdata-v1.8.0`.
+- Milestone tags: `bigdata-v0.1-scaffold` → `bigdata-v1.9.1`.
 
 ## License and Attribution
 

@@ -2,6 +2,8 @@
 const charts = {};
 const THEME_KEY = "trendradar-theme";
 const LANG_KEY = "trendradar-lang";
+const WINDOW_KEY = "trendradar-window";
+let windowSettings = { mode: "recent", minutes: 30, start: "", end: "" };
 let currentLang = "zh";
 
 const I18N = {
@@ -28,7 +30,30 @@ const I18N = {
     min15: "15 分钟",
     min30: "30 分钟",
     min60: "60 分钟",
-    windowNote: "热词/关键词/平台/趋势共用",
+    windowNote: "仅影响图表查询范围",
+    windowUnit: "分钟",
+    windowRecent: "最近 N 分钟",
+    windowRange: "指定时间段",
+    windowModeAria: "统计窗口模式",
+    windowStartAria: "开始时间",
+    windowEndAria: "结束时间",
+    to: "至",
+    windowInvalid: "请输入 1–43200 分钟",
+    windowInvalidRange: "请选择有效的开始和结束时间，且开始早于结束",
+    hotwordBase: "热词 Top 20",
+    keywordBase: "关键词 Top 20",
+    platformBase: "平台事件数",
+    trendBase: "情感趋势",
+    apply: "应用",
+    collectInterval: "采集间隔",
+    collectAria: "采集间隔",
+    collectNextIdle: "下次采集 --",
+    collectNextAt: (t) => `下次采集 ${t}`,
+    collectRunning: "采集中…",
+    collectSaved: (n) => `采集间隔已设为 ${n} 分钟`,
+    collectError: (m) => `采集间隔保存失败：${m}`,
+    min1: "1 分钟",
+    min10: "10 分钟",
     newsTitle: "实时新闻流",
     platformAria: "平台",
     allPlatforms: "全部平台",
@@ -102,7 +127,30 @@ const I18N = {
     min15: "15 min",
     min30: "30 min",
     min60: "60 min",
-    windowNote: "Shared by hotwords / keywords / platforms / trend",
+    windowNote: "Chart lookback only",
+    windowUnit: "min",
+    windowRecent: "Last N minutes",
+    windowRange: "Custom range",
+    windowModeAria: "Statistics window mode",
+    windowStartAria: "Start time",
+    windowEndAria: "End time",
+    to: "to",
+    windowInvalid: "Enter a value from 1 to 43200 minutes",
+    windowInvalidRange: "Choose a valid start and end time; start must be earlier than end",
+    hotwordBase: "Top 20 Hotwords",
+    keywordBase: "Top 20 Keywords",
+    platformBase: "Platform Events",
+    trendBase: "Sentiment Trend",
+    apply: "Apply",
+    collectInterval: "Collect interval",
+    collectAria: "Collect interval",
+    collectNextIdle: "Next collect --",
+    collectNextAt: (t) => `Next collect ${t}`,
+    collectRunning: "Collecting…",
+    collectSaved: (n) => `Collect interval set to ${n} min`,
+    collectError: (m) => `Failed to save collect interval: ${m}`,
+    min1: "1 min",
+    min10: "10 min",
     newsTitle: "Realtime News Feed",
     platformAria: "Platform",
     allPlatforms: "All platforms",
@@ -200,8 +248,9 @@ function applyLanguage(lang) {
   });
   const topicTitle = document.getElementById("topicTitle");
   if (topicTitle) topicTitle.textContent = tr("topicTitle");
-  updateWindowTitles(selectedMinutes());
+  updateWindowTitles();
   updateCountdowns();
+  if (lastCollectConfig) renderCollectConfig(lastCollectConfig);
 }
 
 function initLanguage() {
@@ -229,6 +278,7 @@ const SENTIMENT_COLORS = {
 let AXIS_LABEL = { color: "#94a3b8", fontSize: 11 };
 let SPLIT_LINE = { lineStyle: { color: "rgba(148,163,184,0.12)" } };
 let AXIS_LINE = { lineStyle: { color: "rgba(148,163,184,0.3)" } };
+let lastCollectConfig = null;
 let CHART_COLORS = {
   accent: "#38bdf8",
   yellow: "#fbbf24",
@@ -483,28 +533,86 @@ function renderKeywords(items) {
   );
 }
 
-function renderTrend(items) {
+function parseReportMinute(value) {
+  const match = String(value || "").match(/(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/);
+  if (!match) return null;
+  const [, y, mo, d, h, mi] = match;
+  return {
+    key: `${y}-${mo}-${d}T${h}:${mi}`,
+    label: `${h}:${mi}`,
+    ts: Date.UTC(Number(y), Number(mo) - 1, Number(d), Number(h), Number(mi)),
+  };
+}
+
+function buildTrendBuckets(items, windowInfo) {
+  const parsed = items
+    .map((item) => parseReportMinute(item.report_time || item.window_end))
+    .filter(Boolean);
+  let start = parseReportMinute(windowInfo.start_ts);
+  let end = parseReportMinute(windowInfo.end_ts);
+  if ((!start || !end) && parsed.length) {
+    const tsList = parsed.map((item) => item.ts);
+    start = { ts: Math.min(...tsList) };
+    end = { ts: Math.max(...tsList) };
+  }
+  if (!start || !end || end.ts < start.ts) {
+    const uniq = [...new Map(parsed.map((item) => [item.key, item])).values()].sort((a, b) => a.ts - b.ts);
+    return { startTs: uniq[0]?.ts || 0, step: 60000, buckets: uniq.map((item, index) => ({ key: String(index), label: item.label })) };
+  }
+  const span = end.ts - start.ts;
+  let step = 60000;
+  if (span > 60 * 60000) step = 5 * 60000;
+  if (span > 6 * 60 * 60000) step = 15 * 60000;
+  if (span > 24 * 60 * 60000) step = 60 * 60000;
+  if (span > 7 * 24 * 60 * 60000) step = 24 * 60 * 60000;
+  const multiDay = span > 24 * 60 * 60000;
+  const buckets = [];
+  for (let ts = start.ts; ts <= end.ts; ts += step) {
+    const date = new Date(ts);
+    const hh = String(date.getUTCHours()).padStart(2, "0");
+    const mm = String(date.getUTCMinutes()).padStart(2, "0");
+    const mo = String(date.getUTCMonth() + 1).padStart(2, "0");
+    const dd = String(date.getUTCDate()).padStart(2, "0");
+    buckets.push({
+      key: String(buckets.length),
+      label: multiDay ? `${mo}-${dd} ${hh}:${mm}` : `${hh}:${mm}`,
+    });
+  }
+  return { startTs: start.ts, step, buckets };
+}
+
+function renderTrend(items, windowInfo = {}) {
   const instance = chart("trendChart");
   if (!items.length) {
     instance.setOption(emptyOption(tr("emptyTrend")), true);
     return;
   }
-  const timeKey = (item) => item.report_time || item.window_end;
-  const times = [...new Set(items.map(timeKey))].sort();
+  const { startTs, step, buckets } = buildTrendBuckets(items, windowInfo);
   const labels = ["positive", "neutral", "negative"];
+  const byBucket = new Map();
+  items.forEach((item) => {
+    const parsed = parseReportMinute(item.report_time || item.window_end);
+    if (!parsed || !step) return;
+    const index = Math.floor((parsed.ts - startTs) / step);
+    if (index < 0 || index >= buckets.length) return;
+    const key = String(index);
+    if (!byBucket.has(key)) {
+      byBucket.set(key, { positive: 0, neutral: 0, negative: 0 });
+    }
+    const bucket = byBucket.get(key);
+    const sentiment = item.sentiment_label || "neutral";
+    bucket[sentiment] = (bucket[sentiment] || 0) + Number(item.event_count || 0);
+  });
   const series = labels.map((label) => ({
     name: sentimentLabel(label),
     type: "line",
     smooth: true,
-    symbolSize: 4,
+    symbolSize: 5,
+    connectNulls: true,
     lineStyle: { width: 2, color: SENTIMENT_COLORS[label] },
     itemStyle: { color: SENTIMENT_COLORS[label] },
     areaStyle: { opacity: 0.08 },
-    data: times.map((time) =>
-      items
-        .filter((item) => timeKey(item) === time && item.sentiment_label === label)
-        .reduce((sum, item) => sum + Number(item.event_count), 0),
-    ),
+    data: buckets.map((_, index) => (byBucket.get(String(index)) || {})[label] || 0),
   }));
   instance.setOption(
     {
@@ -513,8 +621,8 @@ function renderTrend(items) {
       grid: { left: 44, right: 24, top: 34, bottom: 30 },
       xAxis: {
         type: "category",
-        data: times.map((time) => formatEventTime(time).slice(6)),
-        axisLabel: AXIS_LABEL,
+        data: buckets.map((bucket) => bucket.label),
+        axisLabel: { ...AXIS_LABEL, hideOverlap: true },
         axisLine: AXIS_LINE,
       },
       yAxis: { type: "value", axisLabel: AXIS_LABEL, splitLine: SPLIT_LINE, axisLine: AXIS_LINE },
@@ -555,19 +663,123 @@ async function fetchNews() {
   return getJSON(`/api/realtime/news?${params.toString()}`);
 }
 
-function selectedMinutes() {
-  return Number(document.getElementById("windowSelect")?.value || 30);
+function clampMinutes(value) {
+  const raw = Number(value);
+  if (!Number.isFinite(raw)) return 30;
+  return Math.max(1, Math.min(43200, Math.round(raw)));
 }
 
-function updateWindowTitles(minutes) {
+function localInputValue(date) {
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+function normalizeLocalValue(value) {
+  const match = String(value || "").match(/(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2})/);
+  return match ? `${match[1]}T${match[2]}` : "";
+}
+
+function ensureRangeDefaults() {
+  if (windowSettings.start && windowSettings.end) return;
+  const end = new Date();
+  const start = new Date(end.getTime() - 60 * 60 * 1000);
+  windowSettings.start = localInputValue(start);
+  windowSettings.end = localInputValue(end);
+}
+
+function loadWindowSettings() {
+  {
+    let saved = null;
+    try {
+      saved = localStorage.getItem(WINDOW_KEY);
+    } catch (error) {
+      saved = null;
+    }
+    let parsed = null;
+    try {
+      parsed = saved ? JSON.parse(saved) : null;
+    } catch (error) {
+      parsed = saved;
+    }
+    if (typeof parsed === "string" || typeof parsed === "number") {
+      return { mode: "recent", minutes: clampMinutes(parsed), start: "", end: "" };
+    }
+    const cfg = {
+      mode: parsed && parsed.mode === "range" ? "range" : "recent",
+      minutes: clampMinutes(parsed && parsed.minutes),
+      start: normalizeLocalValue(parsed && parsed.start),
+      end: normalizeLocalValue(parsed && parsed.end),
+    };
+    if (cfg.mode === "range" && (!cfg.start || !cfg.end)) {
+      const end = new Date();
+      const start = new Date(end.getTime() - 60 * 60 * 1000);
+      cfg.start = localInputValue(start);
+      cfg.end = localInputValue(end);
+    }
+    return cfg;
+  }
+  return { mode: "recent", minutes: 30, start: "", end: "" };
+}
+
+function saveWindowSettings() {
+  try {
+    localStorage.setItem(WINDOW_KEY, JSON.stringify(windowSettings));
+  } catch (error) {
+    /* 隐私模式下忽略本地存储失败 */
+  }
+}
+
+function selectedMinutes() {
+  return clampMinutes(windowSettings.minutes);
+}
+
+function windowRangeLabel() {
+  if (windowSettings.mode !== "range") return "";
+  const fmt = (value) => String(value || "").replace("T", " ").slice(5, 16);
+  return `${fmt(windowSettings.start)} ${tr("to")} ${fmt(windowSettings.end)}`;
+}
+
+function windowQueryParams() {
+  if (windowSettings.mode === "range") {
+    return `start=${encodeURIComponent(windowSettings.start)}&end=${encodeURIComponent(windowSettings.end)}`;
+  }
+  return `minutes=${encodeURIComponent(selectedMinutes())}`;
+}
+
+function syncWindowInputs() {
+  const mode = document.getElementById("windowMode");
+  const minutes = document.getElementById("windowMinutes");
+  const start = document.getElementById("windowStart");
+  const end = document.getElementById("windowEnd");
+  const recentBox = document.getElementById("windowRecentBox");
+  const rangeBox = document.getElementById("windowRangeBox");
+  if (mode) mode.value = windowSettings.mode;
+  if (minutes) minutes.value = String(selectedMinutes());
+  if (start) start.value = windowSettings.start || "";
+  if (end) end.value = windowSettings.end || "";
+  if (recentBox) recentBox.hidden = windowSettings.mode !== "recent";
+  if (rangeBox) rangeBox.hidden = windowSettings.mode !== "range";
+}
+
+function updateWindowTitles() {
   const hotword = document.getElementById("hotwordTitle");
   const keyword = document.getElementById("keywordTitle");
   const platform = document.getElementById("platformTitle");
   const trend = document.getElementById("trendTitle");
-  if (hotword) hotword.textContent = tr("hotwordTitle", minutes);
-  if (keyword) keyword.textContent = tr("keywordTitle", minutes);
-  if (platform) platform.textContent = tr("platformTitle", minutes);
-  if (trend) trend.textContent = tr("trendTitle", minutes);
+  const range = windowRangeLabel();
+  if (range) {
+    const suffix = currentLang === "zh" ? `（${range}）` : ` (${range})`;
+    if (hotword) hotword.textContent = tr("hotwordBase") + suffix;
+    if (keyword) keyword.textContent = tr("keywordBase") + suffix;
+    if (platform) platform.textContent = tr("platformBase") + suffix;
+    if (trend) trend.textContent = tr("trendBase") + suffix;
+  } else {
+    const minutes = selectedMinutes();
+    if (hotword) hotword.textContent = tr("hotwordTitle", minutes);
+    if (keyword) keyword.textContent = tr("keywordTitle", minutes);
+    if (platform) platform.textContent = tr("platformTitle", minutes);
+    if (trend) trend.textContent = tr("trendTitle", minutes);
+  }
 }
 
 let nextRefreshAt = Date.now() + 10000;
@@ -591,17 +803,18 @@ async function refreshNewsOnly() {
 
 async function refresh() {
   try {
-    const minutes = selectedMinutes();
-    updateWindowTitles(minutes);
+    const query = windowQueryParams();
+    updateWindowTitles();
     nextRefreshAt = Date.now() + 10000;
-    const [health, hotwords, platforms, keywords, trend, topics, news] =
+    const [health, hotwords, platforms, keywords, trend, topics, collect, news] =
       await Promise.all([
         getJSON("/api/health"),
-        getJSON(`/api/realtime/hotwords?limit=20&minutes=${minutes}`),
-        getJSON(`/api/realtime/platforms?minutes=${minutes}`),
-        getJSON(`/api/realtime/keywords?limit=20&minutes=${minutes}`),
-        getJSON(`/api/realtime/sentiment-trend?minutes=${minutes}`),
+        getJSON(`/api/realtime/hotwords?limit=20&${query}`),
+        getJSON(`/api/realtime/platforms?${query}`),
+        getJSON(`/api/realtime/keywords?limit=20&${query}`),
+        getJSON(`/api/realtime/sentiment-trend?${query}`),
         getJSON("/api/offline/topics"),
+        getJSON("/api/config/collect"),
         fetchNews(),
       ]);
 
@@ -627,8 +840,9 @@ async function refresh() {
     renderPlatforms(platforms.items || []);
     renderNews(news.items || []);
     renderKeywords(keywords.items || []);
-    renderTrend(trend.items || []);
+    renderTrend(trend.items || [], trend.window || {});
     renderTopics(topics.items || []);
+    renderCollectConfig(collect);
 
     setStatus(true, tr("statusOk"));
   } catch (error) {
@@ -639,9 +853,102 @@ async function refresh() {
 ["newsPlatform", "newsSentiment"].forEach((id) => {
   document.getElementById(id).addEventListener("change", refreshNewsOnly);
 });
-document.getElementById("windowSelect").addEventListener("change", () => {
+function applyWindowFromInputs() {
+  const modeSelect = document.getElementById("windowMode");
+  const mode = modeSelect ? modeSelect.value : "recent";
+  if (mode === "range") {
+    const start = normalizeLocalValue(document.getElementById("windowStart")?.value);
+    const end = normalizeLocalValue(document.getElementById("windowEnd")?.value);
+    if (!start || !end || start >= end) {
+      setStatus(false, tr("windowInvalidRange"));
+      return;
+    }
+    windowSettings = { mode: "range", minutes: selectedMinutes(), start, end };
+  } else {
+    const raw = Number(document.getElementById("windowMinutes")?.value);
+    if (!Number.isFinite(raw) || raw < 1 || raw > 43200) {
+      setStatus(false, tr("windowInvalid"));
+      return;
+    }
+    windowSettings = { mode: "recent", minutes: clampMinutes(raw), start: windowSettings.start, end: windowSettings.end };
+  }
+  saveWindowSettings();
+  syncWindowInputs();
+  updateWindowTitles();
   refresh();
-});
+}
+
+function initWindow() {
+  windowSettings = loadWindowSettings();
+  const modeSelect = document.getElementById("windowMode");
+  if (!modeSelect) return;
+  if (windowSettings.mode === "range") ensureRangeDefaults();
+  syncWindowInputs();
+
+  modeSelect.addEventListener("change", () => {
+    windowSettings.mode = modeSelect.value === "range" ? "range" : "recent";
+    if (windowSettings.mode === "range") ensureRangeDefaults();
+    syncWindowInputs();
+    updateWindowTitles();
+    refresh();
+  });
+
+  const apply = () => applyWindowFromInputs();
+  document.getElementById("windowApply")?.addEventListener("click", apply);
+  ["windowMinutes", "windowStart", "windowEnd"].forEach((id) => {
+    const input = document.getElementById(id);
+    if (!input) return;
+    input.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        apply();
+      }
+    });
+  });
+}
+
+
+function renderCollectConfig(cfg) {
+  lastCollectConfig = cfg;
+  const select = document.getElementById("collectInterval");
+  if (select && cfg && cfg.interval_minutes) {
+    if ([...select.options].some((option) => option.value === String(cfg.interval_minutes))) {
+      select.value = String(cfg.interval_minutes);
+    }
+  }
+  const label = document.getElementById("collectNext");
+  if (!label) return;
+  if (!cfg) {
+    label.textContent = tr("collectNextIdle");
+  } else if (cfg.running) {
+    label.textContent = tr("collectRunning");
+  } else if (cfg.next_run_at) {
+    const date = new Date(cfg.next_run_at);
+    const time = Number.isNaN(date.getTime())
+      ? "--"
+      : date.toLocaleTimeString("zh-CN", { hour12: false });
+    label.textContent = tr("collectNextAt", time);
+  } else {
+    label.textContent = tr("collectNextIdle");
+  }
+}
+
+async function updateCollectInterval() {
+  const select = document.getElementById("collectInterval");
+  if (!select) return;
+  const minutes = Number(select.value);
+  try {
+    const response = await fetch(`/api/config/collect?interval_minutes=${encodeURIComponent(minutes)}`, {
+      method: "POST",
+    });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const cfg = await response.json();
+    renderCollectConfig(cfg);
+    setStatus(true, tr("collectSaved", cfg.interval_minutes));
+  } catch (error) {
+    setStatus(false, tr("collectError", error.message));
+  }
+}
 document.getElementById("newsKeyword").addEventListener("keydown", (event) => {
   if (event.key === "Enter") {
     event.preventDefault();
@@ -666,6 +973,9 @@ setInterval(() => {
   updateClock();
   updateCountdowns();
 }, 1000);
+initWindow();
+const collectSelect = document.getElementById("collectInterval");
+if (collectSelect) collectSelect.addEventListener("change", updateCollectInterval);
 initLanguage();
 initTheme();
 refresh();

@@ -192,13 +192,17 @@ body {
 .stat-controls {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 10px;
+  row-gap: 8px;
   margin-bottom: 16px;
   color: var(--muted);
   font-size: 12px;
 }
 
-.stat-controls select {
+.stat-controls select,
+.stat-controls input[type="number"],
+.stat-controls input[type="datetime-local"] {
   background: var(--panel-2);
   color: var(--text);
   border: 1px solid var(--line);
@@ -208,8 +212,47 @@ body {
   outline: none;
 }
 
-.stat-controls select:focus {
+.stat-controls input[type="number"] {
+  width: 76px;
+}
+
+.stat-controls .inline-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.stat-controls .inline-group[hidden] {
+  display: none;
+}
+
+.stat-controls input[type="datetime-local"] {
+  color-scheme: dark;
+}
+
+[data-theme="paper"] .stat-controls input[type="datetime-local"] {
+  color-scheme: light;
+}
+
+.stat-controls select:focus,
+.stat-controls input[type="number"]:focus,
+.stat-controls input[type="datetime-local"]:focus {
   border-color: var(--accent);
+}
+
+.stat-controls .mini-btn {
+  background: var(--panel-2);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 5px 10px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.stat-controls .mini-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
 .control-divider {
