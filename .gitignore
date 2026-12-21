@@ -37,3 +37,6 @@ Thumbs.db
 .idea/
 .vscode/
 .local/
+
+# 采集调度器运行状态
+runtime/

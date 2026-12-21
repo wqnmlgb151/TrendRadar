@@ -474,7 +474,7 @@ AND MOD(MINUTE(window_end), 5) = 0
 
 | 设置 | 含义 |
 |------|------|
-| 统计窗口 5/15/30/60 分钟 | 图表看最近多久的数据 |
+| 统计窗口 | 可选“最近 N 分钟”或“指定起止时间段”，仅影响图表查询 |
 | 每图 10 秒倒计时 | 距离下一次请求接口还有几秒 |
 | 右上角时钟 | 每秒跳动，证明页面是活的 |
 | 新闻流筛选 | 按平台、情感、关键词过滤 |
@@ -507,7 +507,7 @@ AND MOD(MINUTE(window_end), 5) = 0
 
 这些任务由 systemd 管理：
 
-- `trendradar-collect.timer`：定时抓取；
+- API 内置采集调度器：按页面设置的采集间隔抓取；
 - `trendradar-ingest.service`：ODS 流任务；
 - `trendradar-realtime.service`：实时窗口任务；
 - `trendradar-batch.timer`：批处理；
