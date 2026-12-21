@@ -3,6 +3,11 @@
 set -euo pipefail
 
 source /etc/profile.d/bigdata.sh
+if [ -f /opt/trendradar/.env ]; then
+  set -a
+  . /opt/trendradar/.env
+  set +a
+fi
 cd /opt/trendradar
 export PATH="$HOME/.local/bin:$PATH"
 

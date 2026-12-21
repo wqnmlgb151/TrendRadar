@@ -345,19 +345,27 @@ def realtime_sentiment_trend(
     rows = query(
         """
         WITH first_seen AS (
-          SELECT event_time AS report_time,
+          SELECT event_time AS first_time,
                  sentiment_label,
+                 SHA1(CONCAT_WS('|', platform_id, DATE_FORMAT(event_time, '%%Y-%%m-%%d'),
+                      COALESCE(NULLIF(url, ''), NULLIF(mobile_url, ''), title))) AS item_key,
                  ROW_NUMBER() OVER (
-                   PARTITION BY platform_id,
+                   PARTITION BY platform_id, DATE_FORMAT(event_time, '%%Y-%%m-%%d'),
                      COALESCE(NULLIF(url, ''), NULLIF(mobile_url, ''), title)
                    ORDER BY event_time ASC, ingest_ts ASC
                  ) AS rn
           FROM rt_news_feed
+        ),
+        reported AS (
+          SELECT fs.sentiment_label,
+                 COALESCE(rt.report_time, fs.first_time) AS report_time
+          FROM first_seen fs
+          LEFT JOIN rt_news_report_time rt ON rt.item_key = fs.item_key
+          WHERE fs.rn = 1
         )
         SELECT report_time, sentiment_label, COUNT(*) AS event_count
-        FROM first_seen
-        WHERE rn = 1
-          AND report_time >= %s AND report_time <= %s
+        FROM reported
+        WHERE report_time >= %s AND report_time <= %s
         GROUP BY report_time, sentiment_label
         ORDER BY report_time, sentiment_label
         """,
@@ -368,7 +376,7 @@ def realtime_sentiment_trend(
         "time": generated_at(settings),
         "minutes": minutes,
         "mode": mode,
-        "time_basis": "report_time_first_seen",
+        "time_basis": "report_time_source_or_first_seen",
         "window": _window_payload(win_start, win_end),
         "items": rows,
     }

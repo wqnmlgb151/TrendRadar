@@ -18,11 +18,11 @@ Built on TrendRadar's multi-source collection layer, this project implements an 
 - **Realtime news feed**: individual stories with direct links to the original articles, filterable by platform, sentiment, and keyword.
 - **Realtime windows**: 5-minute windows, 1-minute slide, 10-minute watermark.
 - **Warehouse layering**: ODS / DWD / DWS / ADS with Parquet and Hive external tables.
-- **Reports and mining**: platform activity, keyword TopN, sentiment trend, KMeans, LDA.
+- **Reports and mining**: platform activity, keyword TopN, sentiment trend, KMeans and LDA (offline: 8 clusters + 8 topics = 16 rows).
 - **Dashboard**: FastAPI + ECharts, 10-second polling and a 1-second page clock.
 - **Theme switching**: five palettes (Midnight, Obsidian, Emerald, Crimson, Paper) persisted locally.
 - **Language switching**: Chinese / English UI for filters, sentiment labels, charts, status and footer, persisted locally.
-- **Sentiment trend basis**: aggregated by each story's first-seen report time instead of repeated collection windows.
+- **Sentiment trend basis**: uses the source item publish time when available (e.g. ifeng `extra.date`), otherwise NewsNow source `updatedTime`, falling back to first-seen time; never repeated collection windows.
 - **Custom lookback**: chart lookback supports last N minutes or a custom start/end time range (up to 366 days), persisted locally.
 - **Configurable collect interval**: the dashboard sets the background crawl interval (1/5/10/15/30/60 min) to tune load; the API scheduler replaces the legacy systemd timer.
 - **Operations**: systemd services, scheduled crawl, hourly batch, HDFS checkpoints.
@@ -90,7 +90,7 @@ trendradar/     # TrendRadar application layer
 ## Versions
 
 - `master`: engineering showcase branch.
-- Milestone tags: `bigdata-v0.1-scaffold` → `bigdata-v1.9.1`.
+- Milestone tags: `bigdata-v0.1-scaffold` → `bigdata-v1.10.0`.
 
 ## License and Attribution
 

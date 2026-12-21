@@ -201,6 +201,7 @@ class DataFetcher:
                             continue
 
                     results[id_value] = {}
+                    source_updated_at = data.get("updatedTime")
 
                     for index, item in enumerate(items, 1):
                         title = item.get("title")
@@ -210,6 +211,8 @@ class DataFetcher:
                         title = str(title).strip()
                         url = item.get("url", "")
                         mobile_url = item.get("mobileUrl", "")
+                        extra = item.get("extra") if isinstance(item.get("extra"), dict) else {}
+                        published_at = extra.get("date") or extra.get("time") or extra.get("publishedAt") or ""
 
                         if title in results[id_value]:
                             results[id_value][title]["ranks"].append(index)
@@ -218,6 +221,8 @@ class DataFetcher:
                                 "ranks": [index],
                                 "url": url,
                                 "mobileUrl": mobile_url,
+                                "publishedAt": published_at,
+                                "sourceUpdatedAt": source_updated_at,
                             }
                 except json.JSONDecodeError:
                     print(f"解析 {id_value} 响应失败")

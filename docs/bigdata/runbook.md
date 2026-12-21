@@ -115,7 +115,7 @@ curl -s http://localhost:8000/api/realtime/platforms
 
 | 环节 | 频率 |
 |------|------|
-| 自动抓取（`trendradar-collect.service`（手动/兼容）） | 每 5 分钟，抓当前热榜写 Kafka |
+| 自动抓取（API 采集调度器） | 默认 5 分钟，可在大屏设置 1/5/10/15/30/60 分钟 |
 | Kafka → ODS | Structured Streaming，30 秒触发 |
 | 实时窗口 / 新闻流 | 30 秒触发；5 分钟窗口、1 分钟滑动、10 分钟水位线 |
 | 大屏 API | 10 秒轮询；页面时钟与每图倒计时 1 秒跳动；统计窗口支持最近 N 分钟或指定起止时间段 |

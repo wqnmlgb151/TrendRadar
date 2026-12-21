@@ -43,6 +43,17 @@ CREATE TABLE IF NOT EXISTS rt_news_feed (
   KEY idx_rt_news_platform_time (platform_id, event_time)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+CREATE TABLE IF NOT EXISTS rt_news_report_time (
+  item_key CHAR(40) NOT NULL,
+  platform_id VARCHAR(64) NOT NULL,
+  crawl_date VARCHAR(16) NOT NULL,
+  report_time DATETIME NOT NULL,
+  source VARCHAR(24) NOT NULL DEFAULT 'source_updated',
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (item_key),
+  KEY idx_report_time (report_time)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 CREATE TABLE IF NOT EXISTS ads_platform_activity (
   dt VARCHAR(16) NOT NULL,
   platform_id VARCHAR(64) NOT NULL,

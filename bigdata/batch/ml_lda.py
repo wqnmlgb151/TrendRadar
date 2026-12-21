@@ -55,7 +55,7 @@ def write_hive(df: DataFrame) -> None:
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(description="LDA 主题模型")
     parser.add_argument("--dt", help="日期分区，默认 DWD 最新一天")
-    parser.add_argument("--k", type=int, default=5, help="主题数")
+    parser.add_argument("--k", type=int, default=8, help="主题数，默认 8")
     args = parser.parse_args(argv)
 
     spark = (

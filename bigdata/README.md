@@ -6,7 +6,7 @@
 TrendRadar → SQLite → Producer → Kafka → HDFS → Hive → Spark → MySQL → FastAPI + ECharts
 ```
 
-当前状态：**Phase 7 展示化完成**。全链路常驻：Kafka → ODS/DWD/DWS → 实时窗口/新闻流/ADS/MLlib → FastAPI + ECharts（`:8000`）。实测结果见 `docs/bigdata/results.md`；全流程拆解与原理分析见 `docs/bigdata/full-process.md`；单文件答辩 PPT 见 `docs/bigdata/defense.html`。自动抓取默认每 5 分钟由 API 采集调度器执行（页面可设 1/5/10/15/30/60 分钟）、DWD/DWS 每小时、ADS/ML 每 6 小时由 systemd timer 触发；大屏支持最近 N 分钟/自定义起止时间段查询窗口（最长 366 天）、每图 10 秒倒计时、5 套主题配色与中文/English 切换；采集间隔可在页面设置并后台调度；情感趋势按热点首次获取/报道时间聚合。
+当前状态：**Phase 7 展示化完成**。全链路常驻：Kafka → ODS/DWD/DWS → 实时窗口/新闻流/ADS/MLlib → FastAPI + ECharts（`:8000`）。实测结果见 `docs/bigdata/results.md`；全流程拆解与原理分析见 `docs/bigdata/full-process.md`；单文件答辩 PPT 见 `docs/bigdata/defense.html`。自动抓取默认每 5 分钟由 API 采集调度器执行（页面可设 1/5/10/15/30/60 分钟）、DWD/DWS 每小时、ADS/ML 每 6 小时由 systemd timer 触发；大屏支持最近 N 分钟/自定义起止时间段查询窗口（最长 366 天）、每图 10 秒倒计时、5 套主题配色与中文/English 切换；采集间隔可在页面设置并后台调度；情感趋势优先使用新闻源条目发布时间/源更新时间，缺失再回退首次获取时间；离线主题聚类保持离线，KMeans 8 簇 + LDA 8 主题（最新分区共 16 行）。
 
 ## 目录
 

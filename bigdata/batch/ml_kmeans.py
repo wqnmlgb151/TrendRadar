@@ -56,6 +56,7 @@ def write_hive(df: DataFrame) -> None:
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(description="KMeans 标题聚类")
     parser.add_argument("--dt", help="日期分区，默认 DWD 最新一天")
+    parser.add_argument("--k", type=int, default=8, help="输出聚类数，默认 8")
     args = parser.parse_args(argv)
 
     spark = (
@@ -98,19 +99,28 @@ def main(argv: Optional[List[str]] = None) -> int:
         distanceMeasure="squaredEuclidean",
     )
 
-    best: Optional[Tuple[float, int, object, DataFrame]] = None
-    for k in range(2, 7):
-        model = KMeans(
-            featuresCol="features", predictionCol="prediction", k=k, seed=42, maxIter=20
+    candidates = {}
+    best_k = None
+    best_score = None
+    for k_candidate in range(2, 13):
+        model_candidate = KMeans(
+            featuresCol="features",
+            predictionCol="prediction",
+            k=k_candidate,
+            seed=42,
+            maxIter=20,
         ).fit(data)
-        predictions = model.transform(data)
-        score = evaluator.evaluate(predictions)
-        print(f"[KMEANS] k={k} silhouette={score:.4f}")
-        if best is None or score > best[0]:
-            best = (score, k, model, predictions)
+        predictions_candidate = model_candidate.transform(data)
+        score_candidate = evaluator.evaluate(predictions_candidate)
+        candidates[k_candidate] = (score_candidate, model_candidate, predictions_candidate)
+        print(f"[KMEANS] k={k_candidate} silhouette={score_candidate:.4f}")
+        if best_score is None or score_candidate > best_score:
+            best_score, best_k = score_candidate, k_candidate
 
-    assert best is not None
-    score, k, model, predictions = best
+    target_k = args.k if args.k in candidates else 8
+    score, model, predictions = candidates[target_k]
+    k = target_k
+    print(f"[KMEANS] output_k={k} silhouette={score:.4f} best_metric_k={best_k} best_silhouette={best_score:.4f}")
     vocab = vectorizer_model.vocabulary
 
     rows = []
@@ -151,7 +161,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         settings,
     )
 
-    print(f"[KMEANS] best_k={k} silhouette={score:.4f} rows={written} dt={dt}")
+    print(f"[KMEANS] output_k={k} silhouette={score:.4f} rows={written} dt={dt}")
     spark.stop()
     return 0
 
